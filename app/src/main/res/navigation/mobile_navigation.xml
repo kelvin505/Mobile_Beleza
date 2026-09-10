@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/nav_Dashboard">
+
+    <fragment
+        android:id="@+id/nav_transform"
+        android:name="com.example.petshop.ui.transform.TransformFragment"
+        android:label="@string/menu_transform"
+        tools:layout="@layout/fragment_transform" />
+    <fragment
+        android:id="@+id/nav_Dashboard"
+        android:name="com.example.petshop.ui.Dashboard.DashboardFragment"
+        android:label="@string/menu_Dashboard"
+        tools:layout="@layout/fragment_dashboard"/>
+
+    <fragment
+        android:id="@+id/nav_services"
+        android:name="com.example.petshop.ui.Services.ServicesFragment"
+        android:label="@string/menu_services"
+        tools:layout="@layout/fragment_services" />
+
+    <fragment
+        android:id="@+id/nav_historico"
+        android:name="com.example.petshop.ui.Historico.HistoricoAgendamentosFragment"
+        android:label="@string/menu_historico"
+        tools:layout="@layout/fragment_historico_agendamentos" />
+
+    <fragment
+        android:id="@+id/nav_perfil"
+        android:name="com.example.petshop.ui.Perfil.PerfilFragment"
+        android:label="@string/menu_perfil"
+        tools:layout="@layout/fragment_perfil" />
+
+    <fragment
+        android:id="@+id/nav_localizacao"
+        android:name="com.example.petshop.ui.Localizacao.LocalizacaoFragment"
+        android:label="@string/menu_location"
+        tools:layout="@layout/fragment_localizacao" />
+
+
+    <fragment
+        android:id="@+id/nav_reflow"
+        android:name="com.example.petshop.ui.reflow.ReflowFragment"
+        android:label="@string/menu_reflow"
+        tools:layout="@layout/fragment_reflow" />
+
+    <fragment
+        android:id="@+id/nav_slideshow"
+        android:name="com.example.petshop.ui.slideshow.SlideshowFragment"
+        android:label="@string/menu_slideshow"
+        tools:layout="@layout/fragment_slideshow" />
+
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="com.example.petshop.ui.settings.SettingsFragment"
+        android:label="@string/menu_settings"
+        tools:layout="@layout/fragment_settings" />
+</navigation>

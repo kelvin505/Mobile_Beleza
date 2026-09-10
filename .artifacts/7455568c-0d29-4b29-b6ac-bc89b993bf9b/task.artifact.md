@@ -1,0 +1,6 @@
+- [x] Renomear pacote `ui.PetsList` para `ui.Services` e `PetsListFragment.java` para `ServicesFragment.java`
+- [x] Renomear `fragment_pets_list.xml` para `fragment_services.xml` e `item_pet.xml` para `item_service.xml`
+- [x] Atualizar IDs e referências de "Pet" para "Service/Procedimento" nos layouts
+- [x] Sincronizar `AndroidManifest.xml` e `mobile_navigation.xml`
+- [x] Atualizar `MainActivity.java` e `strings.xml`
+- [x] Limpar referências residuais no código Java (ViewBinding, etc.)

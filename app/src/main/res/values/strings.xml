@@ -1,0 +1,121 @@
+<resources>
+    <string name="app_name">Salão-Escola Senac</string>
+    <string name="navigation_drawer_open">Abrir menu lateral</string>
+    <string name="navigation_drawer_close">Fechar menu lateral</string>
+    <string name="nav_header_title">Senac-DF</string>
+    <string name="nav_header_subtitle">Beleza e Bem-estar</string>
+    <string name="nav_header_desc">Cabeçalho de navegação</string>
+    <string name="action_settings">Configurações</string>
+
+    <string name="menu_Dashboard">Início</string>
+    <string name="menu_services">Nossos Serviços</string>
+    <string name="menu_historico">Agendamentos</string>
+    <string name="menu_perfil">Meu Perfil</string>
+    <string name="menu_location">Onde Estamos</string>
+    <string name="menu_transform">Transform</string>
+    <string name="menu_reflow">Reflow</string>
+    <string name="menu_slideshow">Slideshow</string>
+    <string name="menu_settings">Configurações</string>
+    <string name="image_view_item_transform_content_description">Descrição da imagem</string>
+
+    <string name="fab_content_description">Agendar novo serviço</string>
+
+    <!-- Splash Strings -->
+    <string name="app_name_splash">Salão de Beleza</string>
+    <string name="app_subtitle_splash">Senac-DF - Salão-Escola</string>
+
+    <!-- Login Strings -->
+    <string name="title_login">Entrar</string>
+    <string name="hint_email">E-mail ou CPF</string>
+    <string name="hint_password">Senha</string>
+    <string name="btn_login">Acessar Conta</string>
+    <string name="text_no_account">Não tem uma conta? Cadastre-se aqui</string>
+
+    <!-- Cadastro Strings -->
+    <string name="title_register">Criar Conta</string>
+    <string name="hint_name">Nome Completo</string>
+    <string name="hint_phone">Telefone / WhatsApp</string>
+    <string name="btn_register">Finalizar Cadastro</string>
+    <string name="text_already_have_account">Já tem uma conta? Faça Login</string>
+    <string name="hello_blank_fragment">Bem-vindo ao Salão Senac</string>
+
+    <!-- Dashboard Strings -->
+    <string name="welcome_message">Olá, Bem-vindo!</string>
+    <string name="dashboard_subtitle">Qual procedimento deseja hoje?</string>
+    <string name="action_schedule">Agendar</string>
+    <string name="action_view_services">Ver Serviços</string>
+    <string name="next_appointment_title">Seu Próximo Horário</string>
+    <string name="no_appointments">Você não possui agendamentos</string>
+    <string name="tips_title">Dicas de Beleza</string>
+    <string name="tip_vaccination">Use protetor solar diariamente!</string>
+    <string name="title_services_section">Nossos Procedimentos</string>
+    <string name="service_name_1">Corte</string>
+    <string name="service_name_2">Escova</string>
+    <string name="service_name_3">Maquiagem</string>
+    <string name="service_name_4">Barba</string>
+    <string name="recent_activities_title">Atividades Recentes</string>
+    <string name="activity_1">Corte Feminino - Finalizado</string>
+    <string name="activity_2">Design de Sobrancelha - Finalizado</string>
+
+    <!-- Form Strings -->
+    <string name="hint_service_name">Nome do Serviço</string>
+    <string name="hint_service_category">Categoria (ex: Cabelo, Barba)</string>
+    <string name="hint_service_specialty">Especialidade</string>
+    <string name="hint_service_duration">Duração Estimada (min)</string>
+    <string name="btn_save_service">Salvar Serviço</string>
+    <string name="error_empty_fields">Por favor, preencha todos os campos</string>
+
+    <!-- Agendamento Strings -->
+    <string name="hint_select_service">Selecione o Serviço</string>
+    <string name="hint_select_unit">Selecione a Unidade</string>
+    <string name="hint_date">Data da Prática</string>
+    <string name="hint_time">Horário Inicial</string>
+    <string name="btn_confirm_schedule">Confirmar Agendamento</string>
+
+    <!-- Detail Strings -->
+    <string name="label_name">Serviço:</string>
+    <string name="label_species">Unidade:</string>
+    <string name="label_breed">Instrutor:</string>
+    <string name="label_age">Data/Hora:</string>
+    <string name="btn_delete_service">Cancelar Agendamento</string>
+    <string name="confirm_delete_title">Cancelar</string>
+    <string name="confirm_delete_message">Tem certeza que deseja cancelar este procedimento?</string>
+    <string name="delete_success">Operação cancelada com sucesso!</string>
+
+    <!-- Perfil Strings -->
+    <string name="btn_save_changes">Atualizar Dados</string>
+    <string name="btn_logout">Sair da Conta</string>
+    <string name="logout_confirmation">Deseja realmente sair?</string>
+    <string name="update_success">Perfil atualizado com sucesso!</string>
+
+    <!-- Perfil Settings Strings -->
+    <string name="title_settings">Configurações do App</string>
+    <string name="label_dark_mode">Modo Noturno</string>
+    <string name="label_notifications">Notificações Push</string>
+    <string name="label_change_password">Alterar Senha</string>
+    <string name="app_version">Versão 2.0.0 - Salão Senac</string>
+    <string name="hint_current_password">Senha Atual</string>
+    <string name="hint_new_password">Nova Senha</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_confirm">Confirmar</string>
+    <string name="password_change_success">Senha alterada com sucesso!</string>
+    <string name="password_incorrect">Senha atual incorreta</string>
+
+    <!-- Historico Strings -->
+    <string name="empty_history_message">Nenhum procedimento encontrado</string>
+    <string name="status_pending">Agendado</string>
+    <string name="status_completed">Finalizado</string>
+    <string name="status_cancelled">Cancelado</string>
+
+    <string name="store_address">Senac-DF - Unidades de Beleza</string>
+    <string name="store_phone">(61) 3313-8877</string>
+    <string name="store_hours">Segunda à Sexta: 08:00 - 21:00\nSábado: 08:00 - 13:00</string>
+    <string name="btn_open_maps">Ver Unidades no Mapa</string>
+    <string name="btn_whatsapp_contact">Suporte via WhatsApp</string>
+    <string name="btn_call_store">Ligar para Central</string>
+
+    <!-- Historico Actions Strings -->
+    <string name="confirm_cancel_title">Cancelar</string>
+    <string name="confirm_cancel_message">Deseja realmente cancelar o agendamento de %s?</string>
+    <string name="cancel_success">Procedimento cancelado!</string>
+</resources>

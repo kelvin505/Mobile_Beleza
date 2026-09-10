@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="services_array">
+        <item>Banho</item>
+        <item>Tosa</item>
+        <item>Banho e Tosa</item>
+    </string-array>
+
+    <string-array name="times_array">
+        <item>Manhã - 08:00</item>
+        <item>Manhã - 09:00</item>
+        <item>Manhã - 10:00</item>
+        <item>Manhã - 11:00</item>
+        <item>Tarde - 13:00</item>
+        <item>Tarde - 14:00</item>
+        <item>Tarde - 15:00</item>
+        <item>Tarde - 16:00</item>
+        <item>Tarde - 17:00</item>
+    </string-array>
+</resources>
