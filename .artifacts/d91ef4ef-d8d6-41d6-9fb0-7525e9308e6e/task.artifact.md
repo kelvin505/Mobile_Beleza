@@ -1,0 +1,7 @@
+- [x] Atualizar cores em `colors.xml`
+- [x] Atualizar temas em `themes.xml`
+- [x] Refatorar `fragment_dashboard.xml` para alinhar com o modelo Web (Cores e Estilos)
+- [x] Ajustar `app_bar_main.xml` (Toolbar preta com linha laranja)
+- [x] Ajustar `content_main.xml` (BottomNavigationView)
+- [x] Verificar consistência visual em outras telas (Splash, Login, etc.)
+- [x] Simplificar Dashboard removendo seções informativas extras (Como Funciona, Depoimentos)

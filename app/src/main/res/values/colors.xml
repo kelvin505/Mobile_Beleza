@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Senac Brand Identity -->
-    <color name="primary_blue">#004587</color>
-    <color name="primary_dark">#002E5A</color>
-    <color name="accent_orange">#F39C12</color>
-    <color name="background_light">#F8F9FA</color>
-    <color name="surface_gray">#E9ECEF</color>
-    <color name="text_main">#212529</color>
-    <color name="text_sub">#6C757D</color>
+    <!-- Senac Brand Identity - Premium Web Model -->
+    <color name="senac_laranja">#F7941E</color>
+    <color name="senac_laranja_hover">#E8830C</color>
+    <color name="fundo_dark">#000000</color>
+    <color name="fundo_footer">#0F172A</color>
+    <color name="fundo_card">#F8FAFC</color>
+    <color name="texto_escuro">#1E293B</color>
+    <color name="texto_mutado">#64748B</color>
+    <color name="borda_suave">#E2E8F0</color>
+    <color name="sucesso">#10B981</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
+
+    <!-- Legacy / Compatibility -->
+    <color name="primary_blue">#000000</color> <!-- Mapped to black for transition -->
+    <color name="primary_dark">#000000</color>
+    <color name="accent_orange">#F7941E</color>
+    <color name="background_light">#FFFFFF</color>
+    <color name="surface_gray">#F8FAFC</color>
+    <color name="text_main">#1E293B</color>
+    <color name="text_sub">#64748B</color>
 </resources>

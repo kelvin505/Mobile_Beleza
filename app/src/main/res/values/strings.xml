@@ -57,6 +57,14 @@
     <string name="activity_1">Corte Feminino - Finalizado</string>
     <string name="activity_2">Design de Sobrancelha - Finalizado</string>
 
+    <!-- Web Model Alignment: Regras -->
+    <string name="title_rules">Regras do Salão-Escola</string>
+    <string name="rule_1">Menores de 12 anos apenas na presença de um responsável.</string>
+    <string name="rule_2">Não é permitido o uso de produtos químicos em crianças.</string>
+    <string name="rule_3">Não é permitido realizar corte em crianças menores de 6 anos.</string>
+    <string name="rule_4">O serviço tem natureza gratuita para treinamento dos alunos.</string>
+
+
     <!-- Form Strings -->
     <string name="hint_service_name">Nome do Serviço</string>
     <string name="hint_service_category">Categoria (ex: Cabelo, Barba)</string>

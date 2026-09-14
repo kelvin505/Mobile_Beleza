@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"
+    android:background="@color/white"
     tools:context=".ui.Dashboard.DashboardFragment">
 
     <LinearLayout
@@ -12,72 +12,94 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Header -->
-        <View
-            android:id="@+id/headerBackground"
+        <!-- Header Premium (Style Web) -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:background="@color/primary_blue" />
+            android:layout_height="200dp">
+
+            <View
+                android:id="@+id/headerBackground"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/fundo_dark" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_gravity="bottom"
+                android:background="@color/senac_laranja" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="24dp">
+
+                <TextView
+                    android:id="@+id/tvWelcome"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:text="@string/welcome_message"
+                    android:textColor="@color/white"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toStartOf="@id/ivDashboardLogo"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toTopOf="@id/tvSubtitle"
+                    app:layout_constraintVertical_chainStyle="packed"/>
+
+                <TextView
+                    android:id="@+id/tvSubtitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/dashboard_subtitle"
+                    android:textColor="#CBD5E1"
+                    android:textSize="16sp"
+                    app:layout_constraintEnd_toEndOf="@id/tvWelcome"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvWelcome"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+                <ImageView
+                    android:id="@+id/ivDashboardLogo"
+                    android:layout_width="80dp"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Logo Senac"
+                    android:src="@drawable/logosenac"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </FrameLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-180dp"
-            android:padding="24dp">
-
-            <TextView
-                android:id="@+id/tvWelcome"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:text="@string/welcome_message"
-                android:textColor="@color/white"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toStartOf="@id/ivDashboardLogo"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/tvSubtitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/dashboard_subtitle"
-                android:textColor="#E0E0E0"
-                android:textSize="16sp"
-                app:layout_constraintEnd_toEndOf="@id/tvWelcome"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvWelcome" />
-
-            <ImageView
-                android:id="@+id/ivDashboardLogo"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:contentDescription="Logo Senac"
-                android:src="@drawable/logosenac"
-                app:layout_constraintBottom_toBottomOf="@id/tvSubtitle"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/tvWelcome" />
+            android:padding="20dp">
 
             <!-- Quick Actions Grid -->
             <LinearLayout
                 android:id="@+id/llActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
                 android:orientation="horizontal"
-                app:layout_constraintTop_toBottomOf="@id/tvSubtitle">
+                app:layout_constraintTop_toTopOf="parent">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSchedule"
                     android:layout_width="0dp"
                     android:layout_height="120dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="10dp"
                     android:layout_weight="1"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@color/accent_orange">
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/borda_suave"
+                    app:strokeWidth="1dp"
+                    app:cardBackgroundColor="@color/senac_laranja">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -86,18 +108,18 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
                             android:src="@drawable/ic_history"
                             android:contentDescription="@string/action_schedule"
-                            app:tint="@color/white" />
+                            app:tint="@color/black" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="@string/action_schedule"
-                            android:textColor="@color/white"
+                            android:textColor="@color/black"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -107,11 +129,13 @@
                     android:id="@+id/cardServices"
                     android:layout_width="0dp"
                     android:layout_height="120dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/borda_suave"
+                    app:strokeWidth="1dp"
+                    app:cardBackgroundColor="@color/fundo_card">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -120,18 +144,18 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
                             android:src="@drawable/ic_scissors"
                             android:contentDescription="@string/action_view_services"
-                            app:tint="@color/primary_blue" />
+                            app:tint="@color/senac_laranja" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="@string/action_view_services"
-                            android:textColor="@color/primary_blue"
+                            android:textColor="@color/texto_escuro"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -139,288 +163,236 @@
 
             </LinearLayout>
 
-            <!-- Services Horizontal List -->
-            <TextView
-                android:id="@+id/tvServicesTitle"
-                android:layout_width="wrap_content"
+            <!-- Services Section with Title Style Web -->
+            <LinearLayout
+                android:id="@+id/llServicesTitle"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/title_services_section"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/llActions" />
+                android:layout_marginTop="32dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                app:layout_constraintTop_toBottomOf="@id/llActions">
+
+                <View
+                    android:layout_width="5dp"
+                    android:layout_height="24dp"
+                    android:background="@color/senac_laranja" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="15dp"
+                    android:text="@string/title_services_section"
+                    android:textColor="@color/texto_escuro"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <HorizontalScrollView
                 android:id="@+id/hsvServices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:scrollbars="none"
-                app:layout_constraintTop_toBottomOf="@id/tvServicesTitle">
+                app:layout_constraintTop_toBottomOf="@id/llServicesTitle">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:paddingBottom="8dp"
                     android:orientation="horizontal">
 
-                    <!-- Service 1 -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
+                    <!-- Service Item 1 -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="140dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="16dp"
-                        android:gravity="center"
-                        android:orientation="vertical">
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:strokeColor="@color/borda_suave"
+                        app:strokeWidth="1dp"
+                        app:cardBackgroundColor="@color/fundo_card">
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="80dp"
-                            android:layout_height="80dp"
-                            app:cardCornerRadius="40dp"
-                            app:cardElevation="2dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:padding="16dp"
+                            android:orientation="vertical">
 
                             <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
                                 android:src="@drawable/ic_beauty_salon"
-                                android:padding="16dp"
-                                app:tint="@color/primary_blue"
+                                app:tint="@color/senac_laranja"
                                 android:contentDescription="@string/service_name_1" />
-                        </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/service_name_1"
-                            android:textSize="14sp" />
-                    </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="@string/service_name_1"
+                                android:textAlignment="center"
+                                android:textColor="@color/texto_escuro"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Service 2 -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
+                    <!-- Service Item 2 -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="140dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="16dp"
-                        android:gravity="center"
-                        android:orientation="vertical">
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:strokeColor="@color/borda_suave"
+                        app:strokeWidth="1dp"
+                        app:cardBackgroundColor="@color/fundo_card">
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="80dp"
-                            android:layout_height="80dp"
-                            app:cardCornerRadius="40dp"
-                            app:cardElevation="2dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:padding="16dp"
+                            android:orientation="vertical">
 
                             <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
                                 android:src="@drawable/ic_scissors"
-                                android:padding="16dp"
-                                app:tint="@color/primary_blue"
+                                app:tint="@color/senac_laranja"
                                 android:contentDescription="@string/service_name_2" />
-                        </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/service_name_2"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <!-- Service 3 -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="80dp"
-                            android:layout_height="80dp"
-                            app:cardCornerRadius="40dp"
-                            app:cardElevation="2dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/ic_beauty_salon"
-                                android:padding="16dp"
-                                app:tint="@color/primary_blue"
-                                android:contentDescription="@string/service_name_3" />
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/service_name_3"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <!-- Service 4 -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="80dp"
-                            android:layout_height="80dp"
-                            app:cardCornerRadius="40dp"
-                            app:cardElevation="2dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/ic_scissors"
-                                android:padding="16dp"
-                                app:tint="@color/primary_blue"
-                                android:contentDescription="@string/service_name_4" />
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/service_name_4"
-                            android:textSize="14sp" />
-                    </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="@string/service_name_2"
+                                android:textAlignment="center"
+                                android:textColor="@color/texto_escuro"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- Next Appointment Card -->
+            <!-- Next Appointment -->
+            <LinearLayout
+                android:id="@+id/llNextTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                app:layout_constraintTop_toBottomOf="@id/hsvServices">
+
+                <View
+                    android:layout_width="5dp"
+                    android:layout_height="24dp"
+                    android:background="@color/senac_laranja" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="15dp"
+                    android:text="@string/next_appointment_title"
+                    android:textColor="@color/texto_escuro"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardNextAppointment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardCornerRadius="16dp"
+                android:layout_marginTop="16dp"
+                app:cardCornerRadius="12dp"
                 app:cardElevation="2dp"
-                app:layout_constraintTop_toBottomOf="@id/hsvServices">
+                app:strokeColor="@color/borda_suave"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/fundo_card"
+                app:layout_constraintTop_toBottomOf="@id/llNextTitle">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/next_appointment_title"
-                        android:textColor="@color/primary_dark"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                    android:padding="20dp">
 
                     <TextView
                         android:id="@+id/tvNextAppointmentInfo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:text="@string/no_appointments"
-                        android:textColor="@color/black"
+                        android:textColor="@color/texto_mutado"
                         android:textSize="16sp" />
 
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Recent Activities Section -->
-            <TextView
-                android:id="@+id/tvRecentTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/recent_activities_title"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cardNextAppointment" />
-
+            <!-- Rules Footer -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardRecent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
-                app:layout_constraintTop_toBottomOf="@id/tvRecentTitle">
+                android:layout_marginTop="40dp"
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="12dp"
+                app:cardBackgroundColor="@color/fundo_footer"
+                app:layout_constraintTop_toBottomOf="@id/cardNextAppointment"
+                app:layout_constraintBottom_toBottomOf="parent">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="24dp">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:drawableStartCompat="@drawable/ic_history"
-                        android:drawablePadding="8dp"
-                        android:text="@string/activity_1"
-                        android:textSize="14sp" />
+                        android:text="Sobre o Salão-Escola"
+                        android:textColor="@color/white"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
 
                     <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="8dp"
-                        android:background="#E0E0E0" />
+                        android:layout_width="40dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@color/senac_laranja" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:drawableStartCompat="@drawable/ic_history"
-                        android:drawablePadding="8dp"
-                        android:text="@string/activity_2"
-                        android:textSize="14sp" />
+                        android:layout_marginTop="16dp"
+                        android:text="O Salão-Escola do Senac-DF oferece serviços gratuitos realizados por alunos em formação, com supervisão técnica permanente."
+                        android:textColor="#94A3B8"
+                        android:textSize="14sp"
+                        android:lineSpacingExtra="4dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:text="@string/title_rules"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="• Menores de 12 anos apenas com responsável.\n• Sem química em crianças.\n• Corte em crianças a partir de 6 anos.\n• Natureza didática e gratuita."
+                        android:textColor="#94A3B8"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="6dp" />
 
                 </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Tips Section -->
-            <TextView
-                android:id="@+id/tvTipsTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/tips_title"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cardRecent" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="150dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:layout_constraintTop_toBottomOf="@id/tvTipsTitle">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/logosenac"
-                    android:contentDescription="@string/tips_title"
-                    android:alpha="0.3" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:padding="16dp"
-                    android:text="@string/tip_vaccination"
-                    android:textAlignment="center"
-                    android:textSize="16sp"
-                    android:textStyle="italic" />
 
             </com.google.android.material.card.MaterialCardView>
 
