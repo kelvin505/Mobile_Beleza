@@ -1,30 +1,23 @@
-# Walkthrough - Alinhamento Visual Senac Premium
+# Walkthrough - Padronização de Cabeçalhos e Setas
 
-A identidade visual do aplicativo Android foi totalmente atualizada para refletir o modelo Web "Senac Premium", utilizando o esquema de cores Preto, Laranja e Branco, e adotando componentes de layout modernos.
+Atualizei os ícones de navegação e a identidade visual dos cabeçalhos em diversas telas do aplicativo para garantir consistência com o modelo "Senac Premium".
 
 ## Mudanças Realizadas
 
-### 1. Sistema de Cores e Temas
-*   **[colors.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/values/colors.xml):** Implementação das cores institucionais `fundo_dark` (#000000) e `senac_laranja` (#F7941E).
-*   **[themes.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/values/themes.xml):** Atualização do tema base para utilizar o novo esquema de cores e barra de status preta.
+### 1. Ícones de Navegação
+*   Substituí a seta padrão do sistema pela seta customizada branca (`@drawable/ic_back_white`) nas seguintes telas:
+    *   **Agendar Serviço**
+    *   **Painel Administrativo**
+    *   **Gerenciar Usuários**
+    *   **Gerenciar Serviços**
 
-### 2. Layouts de Tela
-*   **[fragment_dashboard.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/fragment_dashboard.xml):**
-    *   Header preto com linha laranja e logo centralizado.
-    *   Títulos de seção com indicador lateral laranja (estilo Web).
-    *   Cards com bordas arredondadas e fundo cinza suave.
-    *   **Dashboard Simplificada:** Remoção das seções "Como Funciona", "Requisitos" e "Depoimentos" para um visual mais limpo e focado no usuário mobile.
-    *   Rodapé institucional integrado com as Regras do Salão-Escola no final do scroll.
-*   **Correção de Erro de Compilação:** Restaurado o ID `main` em `activity_cadastro.xml` para compatibilidade com o Credential Manager/ViewCompat no código Java.
-*   **Login e Cadastro:**
-    *   Implementação de fundo com gradiente linear (Preto para Laranja).
-    *   Formulários contidos em cards semi-transparentes ("Glassmorphism").
-    *   Botões e campos de entrada estilizados em laranja.
+### 2. Padronização Institucional
+*   Adicionei a linha laranja de destaque (`4dp`) logo abaixo da Toolbar em todas as telas mencionadas.
+*   Isso unifica o visual com a **Dashboard** e a tela de **Serviços**, criando uma experiência de navegação contínua e profissional.
 
-### 3. Navegação Global
-*   **[app_bar_main.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/app_bar_main.xml):** Toolbar preta com o logo Senac e a linha de destaque laranja.
-*   **[content_main.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/content_main.xml):** BottomNavigationView com fundo escuro e ícones laranja.
+### 3. Ajustes de Logo
+*   Na tela de Agendamento, aumentei ligeiramente o logo do Senac na Toolbar para manter a proporção visual adequada com o novo cabeçalho.
 
 ## Verificação
-*   **Coerência Visual:** Todas as telas principais seguem o mesmo padrão estético.
-*   **Usabilidade:** O contraste entre o texto escuro e o fundo dos cards foi mantido para garantir legibilidade.
+*   **Contraste:** A seta branca oferece excelente legibilidade sobre o fundo preto da Toolbar.
+*   **Identidade:** A presença da linha laranja em todas as sub-telas reforça a marca Senac em todo o fluxo do usuário.

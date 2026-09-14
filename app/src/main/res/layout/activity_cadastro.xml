@@ -40,17 +40,6 @@
                     android:contentDescription="Logo Senac"
                     android:src="@drawable/logosenac" />
 
-                <TextView
-                    android:id="@+id/tvTitleRegister"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/title_register"
-                    android:textSize="32sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/black"
-                    android:layout_gravity="center_horizontal" />
-
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilNome"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
