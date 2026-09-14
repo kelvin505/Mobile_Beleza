@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.petshop"
+    namespace = "com.senacdf.belezamobile"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.petshop"
+        applicationId = "com.senacdf.belezamobile"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

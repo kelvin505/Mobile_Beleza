@@ -1,50 +1,37 @@
-# Plano de Implementação - Alinhamento Visual Web e Android
+# Plano de Implementação - Refatoração do Nome do Pacote
 
-Este plano visa unificar a identidade visual do aplicativo Android com o modelo web recém-desenvolvido, adotando a estética "Premium" do Senac (Preto, Laranja e Branco).
+Este plano descreve as etapas para renomear o pacote base do projeto de `com.example.petshop` para `com.senacdf.belezamobile`. Esta é uma mudança abrangente que afeta a estrutura de diretórios, declarações de pacotes, imports e arquivos de configuração.
 
-## User Review Required
+## Mudanças Propostas
 
-> [!IMPORTANT]
-> A mudança de cor principal de Azul para Preto/Laranja é uma alteração significativa na identidade visual da marca no aplicativo.
+### 1. Configuração do Gradle
+#### [MODIFY] [build.gradle.kts](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/build.gradle.kts)
+- Alterar `namespace` para `"com.senacdf.belezamobile"`.
+- Alterar `applicationId` para `"com.senacdf.belezamobile"`.
 
-## Propostas de Mudanças
+### 2. Refatoração de Código Fonte (Java)
+Vou atualizar todos os arquivos `.java` nas pastas `src/main/java`, `src/androidTest/java` e `src/test/java`.
+- Alterar a declaração de `package` no topo dos arquivos.
+- Atualizar todos os `import` que referenciam o pacote antigo.
+- Mover fisicamente os arquivos para a nova estrutura de pastas: `com/senacdf/belezamobile/`.
 
-### Identidade Visual (Cores e Temas)
+### 3. Recursos XML
+#### [MODIFY] [mobile_navigation.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/navigation/mobile_navigation.xml)
+- Atualizar o atributo `android:name` de todos os destinos (fragmentos) para usar o novo nome do pacote.
 
-#### [MODIFY] [colors.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/values/colors.xml)
-*   Substituir tons de azul pelos tons oficiais da web:
-    *   `senac_laranja`: #F7941E
-    *   `fundo_dark`: #000000
-    *   `fundo_footer`: #0F172A
-    *   `texto_escuro`: #1E293B
-    *   `texto_mutado`: #64748B
-    *   `borda_suave`: #E2E8F0
-    *   `sucesso`: #10B981
-
-#### [MODIFY] [themes.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/values/themes.xml)
-*   Atualizar `colorPrimary` para `fundo_dark`.
-*   Atualizar `colorSecondary` para `senac_laranja`.
-*   Ajustar `statusBarColor` e outras variantes para refletir o novo esquema.
-
-### Layout do Dashboard (Home)
-
-#### [MODIFY] [fragment_dashboard.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/fragment_dashboard.xml)
-*   **Header:** Mudar de azul para `fundo_dark` com uma borda inferior laranja.
-*   **Seções:** Implementar o estilo de título com borda lateral laranja (`titulo-secao` na web).
-*   **Cards:** Atualizar o estilo dos cards para usar `fundo_card` (#F8FAFC) e cantos arredondados de 12dp, com elevação suave.
-*   **Hero/Banner:** Adaptar o banner inicial para se assemelhar ao carrossel da web.
-
-### Navegação e Componentes
-
-#### [MODIFY] [app_bar_main.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/app_bar_main.xml)
-*   Garantir que a Toolbar utilize o fundo preto com a linha laranja inferior.
-
-#### [MODIFY] [content_main.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/content_main.xml)
-*   Ajustar as cores da `BottomNavigationView`.
+### 4. Manifest (se necessário)
+Embora o `AndroidManifest.xml` moderno use o `namespace` do Gradle, vou verificar se há referências diretas que precisem de ajuste.
 
 ## Plano de Verificação
 
-### Testes Manuais
-*   Verificar a aplicação do novo tema em todas as telas principais.
-*   Validar o alinhamento das seções no Dashboard com o modelo visual da Web.
-*   Confirmar a legibilidade dos textos com as novas cores de fundo.
+### Build Automático
+- Executar `gradle_sync` para garantir que o IDE reconheça a mudança.
+- Tentar um build do projeto para validar que não há erros de compilação ou referências quebradas.
+
+### Verificação Manual
+- Validar se o aplicativo abre corretamente no dispositivo após a mudança.
+- Confirmar se a navegação entre as telas continua funcionando.
+
+---
+> [!IMPORTANT]
+> Esta operação moverá muitos arquivos. Recomenda-se ter um backup ou commit atualizado antes de prosseguir.
