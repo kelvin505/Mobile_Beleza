@@ -30,6 +30,7 @@
     <string name="hint_password">Senha</string>
     <string name="btn_login">Acessar Conta</string>
     <string name="text_no_account">Não tem uma conta? Cadastre-se aqui</string>
+    <string name="desc_logo_senac">Logo Senac</string>
 
     <!-- Cadastro Strings -->
     <string name="title_register">Criar Conta</string>

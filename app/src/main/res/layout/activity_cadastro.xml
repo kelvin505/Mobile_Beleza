@@ -40,14 +40,9 @@
                     android:id="@+id/ivLogoRegister"
                     android:layout_width="110dp"
                     android:layout_height="wrap_content"
-<<<<<<< HEAD
-                    android:adjustViewBounds="true"
-                    android:layout_gravity="start"
-=======
-                    android:layout_gravity="center_horizontal"
-                    android:adjustViewBounds="true"
->>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
-                    android:contentDescription="Logo Senac"
+                android:layout_gravity="center_horizontal"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/desc_logo_senac"
                     android:src="@drawable/logosenac" />
 
                 <TextView
