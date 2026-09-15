@@ -1,33 +1,34 @@
-# Plano de Implementação - Setas Brancas e Padronização de Cabeçalhos
+# Plano de Implementação - Atualização e Posicionamento da Logo Senac
 
-Este plano visa atualizar os ícones de navegação (setas de voltar) para branco e aplicar a padronização visual "Senac Premium" (barra preta com linha laranja) nas telas solicitadas.
+Este plano visa atender à solicitação de atualizar a logo do Senac para a versão branca em locais específicos e ajustar seu posicionamento para os cantos da tela em telas de cabeçalho.
 
-## Propostas de Mudanças
+## Mudanças Propostas
 
-### Padronização de Layouts
+### 1. Atualização para Logo Branca (`logo_branca_senac`)
 
-As seguintes telas serão atualizadas para usar o ícone `@drawable/ic_back_white` e incluir a linha laranja de destaque abaixo da Toolbar:
+A logo branca será aplicada nos seguintes locais:
+- **Toolbar Global (`app_bar_main.xml`)**: Utilizada pelas telas de Início (Dashboard), Perfil e Histórico.
+- **Dashboard (`fragment_dashboard.xml`)**: Logo no cabeçalho superior.
+- **Telas de Agendamento (`activity_agendamento.xml` e `activity_agendamento_detail.xml`)**: Toolbars específicas.
+- **Menu Lateral (`nav_header_main.xml`)**: Logo no topo da gaveta de navegação.
 
-#### [MODIFY] [activity_agendamento.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_agendamento.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar dentro do `AppBarLayout`.
+### 2. Exceções (Manter Logo Colorida `logosenac`)
 
-#### [MODIFY] [activity_admin.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_admin.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar.
+Conforme solicitado, a logo permanecerá na versão colorida original nas seguintes telas:
+- **Splash Screen (`activity_splash.xml`)**
+- **Login (`activity_login.xml`)**
+- **Cadastro (`activity_cadastro.xml`)**
 
-#### [MODIFY] [activity_manage_users.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_manage_users.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar.
+### 3. Ajuste de Posicionamento (Mover para o Canto)
 
-#### [MODIFY] [activity_manage_services.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_manage_services.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar.
+Nas telas de Início, Perfil e Agendamentos, a logo será movida mais para o canto da tela:
+- **Toolbars (`app_bar_main.xml`, `activity_agendamento.xml`, etc.)**: Alinhamento à direita (`end`) com margem reduzida (8dp).
+- **Dashboard (`fragment_dashboard.xml`)**: Redução do preenchimento lateral do cabeçalho para aproximar a logo da borda direita.
 
 ## Plano de Verificação
 
-### Testes Manuais
-1.  **Tela de Agendamento:** Abrir a tela de agendamento e verificar se a seta é branca e se há a linha laranja abaixo do título.
-2.  **Painel Administrativo:** Acessar o painel admin (após login como instrutor) e validar o visual.
-3.  **Gestão de Usuários/Serviços:** Navegar para as telas de gerenciamento e confirmar a padronização.
-4.  **Funcionalidade:** Garantir que o clique na seta continua fechando a Activity e retornando para a tela anterior.
+### Verificação Manual
+1.  **Splash/Login/Cadastro**: Confirmar que a logo continua colorida e centralizada (ou conforme layout original).
+2.  **Dashboard**: Verificar se a logo é branca e está mais próxima do canto superior direito.
+3.  **Perfil/Agendamentos**: Verificar na Toolbar se a logo é branca e está alinhada à direita com pouco recuo.
+4.  **Menu Lateral**: Confirmar a logo branca no cabeçalho da navegação.
