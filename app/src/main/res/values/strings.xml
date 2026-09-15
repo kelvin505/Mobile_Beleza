@@ -7,7 +7,7 @@
     <string name="nav_header_desc">Cabeçalho de navegação</string>
     <string name="action_settings">Configurações</string>
 
-    <string name="menu_Dashboard">Início</string>
+    <string name="menu_Dashboard">Página Principal</string>
     <string name="menu_services">Nossos Serviços</string>
     <string name="menu_historico">Agendamentos</string>
     <string name="menu_perfil">Meu Perfil</string>
@@ -26,16 +26,17 @@
 
     <!-- Login Strings -->
     <string name="title_login">Entrar</string>
-    <string name="hint_email">E-mail ou CPF</string>
+    <string name="hint_email">E-mail</string>
     <string name="hint_password">Senha</string>
     <string name="hint_confirm_password">Confirmar Senha</string>
     <string name="btn_login">Acessar Conta</string>
     <string name="text_no_account">Não tem uma conta? Cadastre-se aqui</string>
+    <string name="desc_logo_senac">Logo Senac</string>
 
     <!-- Cadastro Strings -->
     <string name="title_register">Criar Conta</string>
     <string name="hint_name">Nome Completo</string>
-    <string name="hint_phone">Telefone / WhatsApp</string>
+    <string name="hint_phone">Telefone</string>
     <string name="btn_register">Finalizar Cadastro</string>
     <string name="text_already_have_account">Já tem uma conta? Faça Login</string>
     <string name="hello_blank_fragment">Bem-vindo ao Salão Senac</string>

@@ -21,19 +21,25 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="?attr/colorPrimary"
-            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:navigationIcon="@drawable/ic_back_white"
             app:title="Detalhes do Agendamento"
             app:titleTextColor="@color/white">
 
             <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
                 android:layout_gravity="end"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="8dp"
                 android:contentDescription="Logo"
-                android:src="@drawable/logosenac" />
+                android:src="@drawable/logo_branca_senac" />
 
         </androidx.appcompat.widget.Toolbar>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:background="@color/senac_laranja" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -49,7 +55,35 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Service Name (Read-only) -->
+            <!-- Field 1: Unidade -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:text="Unidade"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="8dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#DDDDDD"
+                app:strokeWidth="1dp">
+
+                <TextView
+                    android:id="@+id/tvUnitNameDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:textSize="16sp"
+                    tools:text="Nome da Unidade" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Field 2: Serviço -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -77,12 +111,12 @@
                     tools:text="Nome do Serviço" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Service Selection -->
+            <!-- Field 3: Data -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
-                android:text="@string/hint_select_service"
+                android:text="Data"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -95,39 +129,22 @@
                 app:strokeColor="#DDDDDD"
                 app:strokeWidth="1dp">
 
-                <Spinner
-                    android:id="@+id/spServicesDetail"
+                <TextView
+                    android:id="@+id/tvDateDetail"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:padding="4dp" />
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:textSize="16sp"
+                    tools:text="2026-09-14" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Date Selection -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilDateDetail"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:hint="@string/hint_date"
-                app:endIconDrawable="@drawable/ic_history"
-                app:endIconMode="custom"
-                app:endIconTint="@color/primary_blue">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etDateDetail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="date" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Time/Slots Selection -->
+            <!-- Field 4: Hora -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
-                android:text="@string/hint_time"
+                android:text="Hora"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -140,27 +157,22 @@
                 app:strokeColor="#DDDDDD"
                 app:strokeWidth="1dp">
 
-                <Spinner
-                    android:id="@+id/spTimesDetail"
+                <TextView
+                    android:id="@+id/tvTimeDetail"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:padding="4dp" />
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:textSize="16sp"
+                    tools:text="14:00" />
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Action Buttons -->
-            <Button
-                android:id="@+id/btnUpdateAgendamento"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:text="Salvar Alterações" />
-
             <Button
                 android:id="@+id/btnCancelAgendamentoDetail"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:text="Cancelar Agendamento"
                 android:textColor="#D32F2F" />
 
