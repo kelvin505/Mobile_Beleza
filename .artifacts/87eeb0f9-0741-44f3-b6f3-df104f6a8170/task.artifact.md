@@ -1,0 +1,4 @@
+- `[x]` Adicionar string `hint_confirm_password` em `strings.xml`
+- `[x]` Adicionar campo de confirmar senha em `activity_cadastro.xml`
+- `[x]` Implementar a lógica de validação da confirmação de senha em `Cadastro.java`
+- `[x]` Validar se o projeto compila com sucesso
