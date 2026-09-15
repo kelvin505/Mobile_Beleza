@@ -5,3 +5,9 @@
 - [x] Ajustar `content_main.xml` (BottomNavigationView)
 - [x] Verificar consistência visual em outras telas (Splash, Login, etc.)
 - [x] Simplificar Dashboard removendo seções informativas extras (Como Funciona, Depoimentos)
+- [x] Atualizar setas de voltar para branco nas telas:
+    - [x] Agendamento
+    - [x] Painel Administrativo
+    - [x] Gerenciar Usuários
+    - [x] Gerenciar Serviços
+- [x] Padronizar cabeçalhos com a linha laranja nestas telas
