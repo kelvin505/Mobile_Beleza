@@ -1,14 +1,20 @@
 package com.senacdf.belezamobile.Agendamento;
 
+<<<<<<< HEAD
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+=======
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
+<<<<<<< HEAD
 import android.widget.ArrayAdapter;
+=======
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -27,17 +33,23 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+=======
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
 import java.util.Locale;
 
 public class AgendamentoDetailActivity extends AppCompatActivity {
 
     private ActivityAgendamentoDetailBinding binding;
     private int idAgendamento;
+<<<<<<< HEAD
     private List<Disponibilidade> slotList = new ArrayList<>();
     private Calendar calendar = Calendar.getInstance();
+=======
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,9 +81,12 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
             carregarDetalhes();
         }
 
+<<<<<<< HEAD
         setupDateSelector();
         
         binding.btnUpdateAgendamento.setOnClickListener(v -> salvarAlteracoes());
+=======
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
         binding.btnCancelAgendamentoDetail.setOnClickListener(v -> confirmarCancelamento());
     }
 
@@ -91,6 +106,7 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
                 ResultSet rs = ps.executeQuery();
 
                 if (rs.next()) {
+<<<<<<< HEAD
                     binding.tvServiceNameDetail.setText(rs.getString("nome_produto"));
                     binding.etDateDetail.setText(rs.getString("data_disponibilidade"));
                     binding.tvStatusDetail.setText("Status: " + rs.getString("situacao"));
@@ -101,6 +117,23 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
                     }
 
                     // carregarHorariosDisponiveis(...) - precisaria adaptar para o novo fluxo se quiser permitir troca
+=======
+                    binding.tvUnitNameDetail.setText(rs.getString("nome_unidade"));
+                    binding.tvServiceNameDetail.setText(rs.getString("nome_produto"));
+                    binding.tvDateDetail.setText(rs.getString("data_disponibilidade"));
+                    
+                    String hora = rs.getString("hora_inicio");
+                    if (hora != null && hora.length() >= 5) {
+                        hora = hora.substring(0, 5);
+                    }
+                    binding.tvTimeDetail.setText(hora);
+                    
+                    binding.tvStatusDetail.setText("Status: " + rs.getString("situacao"));
+                    
+                    if (rs.getString("situacao").equalsIgnoreCase("Cancelado")) {
+                        binding.btnCancelAgendamentoDetail.setVisibility(View.GONE);
+                    }
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
                 }
 
                 rs.close(); ps.close();
@@ -111,6 +144,7 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
         }
     }
 
+<<<<<<< HEAD
     private void setSpinnerValue(android.widget.Spinner spinner, String value) {
         ArrayAdapter adapter = (ArrayAdapter) spinner.getAdapter();
         if (adapter != null) {
@@ -201,6 +235,8 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
         }
     }
 
+=======
+>>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
     private void confirmarCancelamento() {
         new AlertDialog.Builder(this)
                 .setTitle("Cancelar Agendamento")

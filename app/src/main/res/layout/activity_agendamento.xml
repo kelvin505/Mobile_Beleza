@@ -20,19 +20,25 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="?attr/colorPrimary"
-            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:navigationIcon="@drawable/ic_back_white"
             app:title="Agendar Serviço"
             app:titleTextColor="@color/white">
 
             <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
                 android:layout_gravity="end"
                 android:layout_marginEnd="8dp"
                 android:contentDescription="Logo"
                 android:src="@drawable/logo_branca_senac" />
 
         </androidx.appcompat.widget.Toolbar>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:background="@color/senac_laranja" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

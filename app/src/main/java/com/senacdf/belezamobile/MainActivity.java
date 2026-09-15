@@ -56,6 +56,15 @@ public class MainActivity extends AppCompatActivity {
             NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
             NavigationUI.setupWithNavController(bottomNavigationView, navController);
         }
+
+        // Esconder Toolbar em telas com Header customizado (ex: Serviços)
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            if (destination.getId() == R.id.nav_services) {
+                if (getSupportActionBar() != null) getSupportActionBar().hide();
+            } else {
+                if (getSupportActionBar() != null) getSupportActionBar().show();
+            }
+        });
     }
 
     @Override

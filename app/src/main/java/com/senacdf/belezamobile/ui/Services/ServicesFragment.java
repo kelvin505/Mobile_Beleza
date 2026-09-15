@@ -1,6 +1,5 @@
 package com.senacdf.belezamobile.ui.Services;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -45,6 +44,13 @@ public class ServicesFragment extends Fragment {
 
         // Ocultar botão de adicionar (Serviços são fixos pelo salão no dump SQL)
         binding.fabAddService.setVisibility(View.GONE);
+
+        // Configurar botão de voltar
+        binding.btnBack.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
+        });
 
         carregarServicos();
     }

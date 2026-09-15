@@ -26,7 +26,7 @@
 
     <!-- Login Strings -->
     <string name="title_login">Entrar</string>
-    <string name="hint_email">E-mail ou CPF</string>
+    <string name="hint_email">E-mail</string>
     <string name="hint_password">Senha</string>
     <string name="btn_login">Acessar Conta</string>
     <string name="text_no_account">Não tem uma conta? Cadastre-se aqui</string>
@@ -34,7 +34,7 @@
     <!-- Cadastro Strings -->
     <string name="title_register">Criar Conta</string>
     <string name="hint_name">Nome Completo</string>
-    <string name="hint_phone">Telefone / WhatsApp</string>
+    <string name="hint_phone">Telefone</string>
     <string name="btn_register">Finalizar Cadastro</string>
     <string name="text_already_have_account">Já tem uma conta? Faça Login</string>
     <string name="hello_blank_fragment">Bem-vindo ao Salão Senac</string>
