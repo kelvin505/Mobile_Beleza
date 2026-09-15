@@ -34,11 +34,7 @@
         android:label="@string/menu_perfil"
         tools:layout="@layout/fragment_perfil" />
 
-    <fragment
-        android:id="@+id/nav_localizacao"
-        android:name="com.senacdf.belezamobile.ui.Localizacao.LocalizacaoFragment"
-        android:label="@string/menu_location"
-        tools:layout="@layout/fragment_localizacao" />
+
 
 
     <fragment

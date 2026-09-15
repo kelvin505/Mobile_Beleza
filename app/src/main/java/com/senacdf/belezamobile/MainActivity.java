@@ -51,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
         BottomNavigationView bottomNavigationView = binding.appBarMain.contentMain.bottomNavView;
         if (bottomNavigationView != null) {
             mAppBarConfiguration = new AppBarConfiguration.Builder(
-                    R.id.nav_Dashboard, R.id.nav_services, R.id.nav_historico, R.id.nav_localizacao, R.id.nav_perfil)
+                    R.id.nav_Dashboard, R.id.nav_historico, R.id.nav_perfil)
                     .build();
             NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
             NavigationUI.setupWithNavController(bottomNavigationView, navController);

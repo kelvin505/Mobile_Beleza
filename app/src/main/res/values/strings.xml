@@ -7,7 +7,7 @@
     <string name="nav_header_desc">Cabeçalho de navegação</string>
     <string name="action_settings">Configurações</string>
 
-    <string name="menu_Dashboard">Início</string>
+    <string name="menu_Dashboard">Página Principal</string>
     <string name="menu_services">Nossos Serviços</string>
     <string name="menu_historico">Agendamentos</string>
     <string name="menu_perfil">Meu Perfil</string>
