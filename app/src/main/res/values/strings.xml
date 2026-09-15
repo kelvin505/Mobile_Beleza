@@ -28,6 +28,7 @@
     <string name="title_login">Entrar</string>
     <string name="hint_email">E-mail ou CPF</string>
     <string name="hint_password">Senha</string>
+    <string name="hint_confirm_password">Confirmar Senha</string>
     <string name="btn_login">Acessar Conta</string>
     <string name="text_no_account">Não tem uma conta? Cadastre-se aqui</string>
 

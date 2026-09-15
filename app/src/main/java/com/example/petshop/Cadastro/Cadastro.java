@@ -44,15 +44,22 @@ public class Cadastro extends AppCompatActivity {
 
     private void cadastrarUsuario() {
         if (binding.etNome.getText() == null || binding.etEmailRegister.getText() == null ||
-            binding.etPhone.getText() == null || binding.etPasswordRegister.getText() == null) return;
+            binding.etPhone.getText() == null || binding.etPasswordRegister.getText() == null ||
+            binding.etConfirmPasswordRegister.getText() == null) return;
 
         String nome = binding.etNome.getText().toString().trim();
         String email = binding.etEmailRegister.getText().toString().trim();
         String telefone = binding.etPhone.getText().toString().trim();
         String senha = binding.etPasswordRegister.getText().toString().trim();
+        String confirmarSenha = binding.etConfirmPasswordRegister.getText().toString().trim();
 
-        if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || senha.isEmpty()) {
+        if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || senha.isEmpty() || confirmarSenha.isEmpty()) {
             Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!senha.equals(confirmarSenha)) {
+            Toast.makeText(this, "As senhas não coincidem", Toast.LENGTH_SHORT).show();
             return;
         }
 
