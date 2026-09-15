@@ -1,73 +1,34 @@
-<<<<<<< HEAD
-# Plano de Implementação - Refatoração do Nome do Pacote
+# Plano de Implementação - Atualização e Posicionamento da Logo Senac
 
-Este plano descreve as etapas para renomear o pacote base do projeto de `com.example.petshop` para `com.senacdf.belezamobile`. Esta é uma mudança abrangente que afeta a estrutura de diretórios, declarações de pacotes, imports e arquivos de configuração.
+Este plano visa atender à solicitação de atualizar a logo do Senac para a versão branca em locais específicos e ajustar seu posicionamento para os cantos da tela em telas de cabeçalho.
 
 ## Mudanças Propostas
 
-### 1. Configuração do Gradle
-#### [MODIFY] [build.gradle.kts](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/build.gradle.kts)
-- Alterar `namespace` para `"com.senacdf.belezamobile"`.
-- Alterar `applicationId` para `"com.senacdf.belezamobile"`.
-=======
-# Plano de Implementação - Setas Brancas e Padronização de Cabeçalhos
+### 1. Atualização para Logo Branca (`logo_branca_senac`)
 
-Este plano visa atualizar os ícones de navegação (setas de voltar) para branco e aplicar a padronização visual "Senac Premium" (barra preta com linha laranja) nas telas solicitadas.
->>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
+A logo branca será aplicada nos seguintes locais:
+- **Toolbar Global (`app_bar_main.xml`)**: Utilizada pelas telas de Início (Dashboard), Perfil e Histórico.
+- **Dashboard (`fragment_dashboard.xml`)**: Logo no cabeçalho superior.
+- **Telas de Agendamento (`activity_agendamento.xml` e `activity_agendamento_detail.xml`)**: Toolbars específicas.
+- **Menu Lateral (`nav_header_main.xml`)**: Logo no topo da gaveta de navegação.
 
-### 2. Refatoração de Código Fonte (Java)
-Vou atualizar todos os arquivos `.java` nas pastas `src/main/java`, `src/androidTest/java` e `src/test/java`.
-- Alterar a declaração de `package` no topo dos arquivos.
-- Atualizar todos os `import` que referenciam o pacote antigo.
-- Mover fisicamente os arquivos para a nova estrutura de pastas: `com/senacdf/belezamobile/`.
+### 2. Exceções (Manter Logo Colorida `logosenac`)
 
-<<<<<<< HEAD
-### 3. Recursos XML
-#### [MODIFY] [mobile_navigation.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/navigation/mobile_navigation.xml)
-- Atualizar o atributo `android:name` de todos os destinos (fragmentos) para usar o novo nome do pacote.
+Conforme solicitado, a logo permanecerá na versão colorida original nas seguintes telas:
+- **Splash Screen (`activity_splash.xml`)**
+- **Login (`activity_login.xml`)**
+- **Cadastro (`activity_cadastro.xml`)**
 
-### 4. Manifest (se necessário)
-Embora o `AndroidManifest.xml` moderno use o `namespace` do Gradle, vou verificar se há referências diretas que precisem de ajuste.
+### 3. Ajuste de Posicionamento (Mover para o Canto)
+
+Nas telas de Início, Perfil e Agendamentos, a logo será movida mais para o canto da tela:
+- **Toolbars (`app_bar_main.xml`, `activity_agendamento.xml`, etc.)**: Alinhamento à direita (`end`) com margem reduzida (8dp).
+- **Dashboard (`fragment_dashboard.xml`)**: Redução do preenchimento lateral do cabeçalho para aproximar a logo da borda direita.
 
 ## Plano de Verificação
-
-### Build Automático
-- Executar `gradle_sync` para garantir que o IDE reconheça a mudança.
-- Tentar um build do projeto para validar que não há erros de compilação ou referências quebradas.
 
 ### Verificação Manual
-- Validar se o aplicativo abre corretamente no dispositivo após a mudança.
-- Confirmar se a navegação entre as telas continua funcionando.
-
----
-> [!IMPORTANT]
-> Esta operação moverá muitos arquivos. Recomenda-se ter um backup ou commit atualizado antes de prosseguir.
-=======
-### Padronização de Layouts
-
-As seguintes telas serão atualizadas para usar o ícone `@drawable/ic_back_white` e incluir a linha laranja de destaque abaixo da Toolbar:
-
-#### [MODIFY] [activity_agendamento.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_agendamento.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar dentro do `AppBarLayout`.
-
-#### [MODIFY] [activity_admin.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_admin.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar.
-
-#### [MODIFY] [activity_manage_users.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_manage_users.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar.
-
-#### [MODIFY] [activity_manage_services.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/activity_manage_services.xml)
-*   Alterar `app:navigationIcon` para `@drawable/ic_back_white`.
-*   Adicionar `<View>` laranja abaixo da Toolbar.
-
-## Plano de Verificação
-
-### Testes Manuais
-1.  **Tela de Agendamento:** Abrir a tela de agendamento e verificar se a seta é branca e se há a linha laranja abaixo do título.
-2.  **Painel Administrativo:** Acessar o painel admin (após login como instrutor) e validar o visual.
-3.  **Gestão de Usuários/Serviços:** Navegar para as telas de gerenciamento e confirmar a padronização.
-4.  **Funcionalidade:** Garantir que o clique na seta continua fechando a Activity e retornando para a tela anterior.
->>>>>>> 625a9ac769463b62b932289e60751aa6ac9a125e
+1.  **Splash/Login/Cadastro**: Confirmar que a logo continua colorida e centralizada (ou conforme layout original).
+2.  **Dashboard**: Verificar se a logo é branca e está mais próxima do canto superior direito.
+3.  **Perfil/Agendamentos**: Verificar na Toolbar se a logo é branca e está alinhada à direita com pouco recuo.
+4.  **Menu Lateral**: Confirmar a logo branca no cabeçalho da navegação.
