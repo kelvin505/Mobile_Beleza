@@ -14,9 +14,12 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.senacdf.belezamobile.Agendamento.AgendamentoActivity;
+import com.senacdf.belezamobile.Agendamento.AgendamentoDetailActivity;
 import com.senacdf.belezamobile.ConexaoMySQL;
 import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.FragmentDashboardBinding;
+import com.senacdf.belezamobile.databinding.ItemAppointmentCardBinding;
+import com.senacdf.belezamobile.databinding.ItemServiceBinding;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -216,8 +219,8 @@ public class DashboardFragment extends Fragment {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            com.example.petshop.databinding.ItemAppointmentCardBinding itemBinding =
-                com.example.petshop.databinding.ItemAppointmentCardBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+            ItemAppointmentCardBinding itemBinding =
+                ItemAppointmentCardBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
             return new ViewHolder(itemBinding);
         }
 
@@ -231,7 +234,7 @@ public class DashboardFragment extends Fragment {
             holder.binding.tvCardStatus.setText(item.status);
 
             holder.itemView.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), com.example.petshop.Agendamento.AgendamentoDetailActivity.class);
+                Intent intent = new Intent(requireContext(), AgendamentoDetailActivity.class);
                 intent.putExtra("id_agendamento", item.idAgendamento);
                 startActivity(intent);
             });
@@ -241,8 +244,8 @@ public class DashboardFragment extends Fragment {
         public int getItemCount() { return list.size(); }
 
         class ViewHolder extends RecyclerView.ViewHolder {
-            com.example.petshop.databinding.ItemAppointmentCardBinding binding;
-            public ViewHolder(com.example.petshop.databinding.ItemAppointmentCardBinding binding) {
+            ItemAppointmentCardBinding binding;
+            public ViewHolder(ItemAppointmentCardBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }
@@ -256,8 +259,8 @@ public class DashboardFragment extends Fragment {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            com.example.petshop.databinding.ItemServiceBinding itemBinding =
-                com.example.petshop.databinding.ItemServiceBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+            ItemServiceBinding itemBinding =
+                ItemServiceBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
             return new ViewHolder(itemBinding);
         }
 
@@ -277,8 +280,8 @@ public class DashboardFragment extends Fragment {
         public int getItemCount() { return list.size(); }
 
         class ViewHolder extends RecyclerView.ViewHolder {
-            com.example.petshop.databinding.ItemServiceBinding binding;
-            public ViewHolder(com.example.petshop.databinding.ItemServiceBinding binding) {
+            ItemServiceBinding binding;
+            public ViewHolder(ItemServiceBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }
