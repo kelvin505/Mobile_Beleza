@@ -10,7 +10,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="selao escolar"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.SenacBeleza">
@@ -24,10 +24,12 @@
         <activity
             android:name=".Login.Login"
             android:exported="false"
+            android:theme="@style/Theme.SenacBeleza.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".Cadastro.Cadastro"
             android:exported="false"
+            android:theme="@style/Theme.SenacBeleza.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".Agendamento.AgendamentoActivity"

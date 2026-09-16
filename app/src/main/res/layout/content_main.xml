@@ -27,5 +27,6 @@
         android:background="@color/fundo_footer"
         app:itemIconTint="@color/senac_laranja"
         app:itemTextColor="@color/white"
+        app:labelVisibilityMode="selected"
         app:menu="@menu/bottom_navigation" />
 </LinearLayout>

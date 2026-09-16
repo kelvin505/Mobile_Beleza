@@ -6,6 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_login_gradient"
+    android:backgroundTint="#80FFFFFF"
+    android:backgroundTintMode="src_over"
     android:fillViewport="true"
     tools:context=".Cadastro.Cadastro">
 
@@ -17,46 +19,49 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
-            app:cardBackgroundColor="#A6FFFFFF"
+            app:cardBackgroundColor="#F2FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="#F2FFFFFF"
+                android:backgroundTintMode="src_in"
                 android:orientation="vertical"
-                android:padding="32dp">
+                android:padding="28dp">
 
                 <ImageView
                     android:id="@+id/ivLogoRegister"
-                    android:layout_width="100dp"
+                    android:layout_width="110dp"
                     android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
-                    android:layout_gravity="center_horizontal"
-                    android:contentDescription="Logo Senac"
+                android:layout_gravity="center_horizontal"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/desc_logo_senac"
                     android:src="@drawable/logosenac" />
 
                 <TextView
                     android:id="@+id/tvTitleRegister"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="20dp"
                     android:text="@string/title_register"
-                    android:textSize="32sp"
-                    android:textStyle="bold"
                     android:textColor="@color/black"
-                    android:layout_gravity="center_horizontal" />
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilNome"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="24dp"
                     android:hint="@string/hint_name"
                     app:boxStrokeColor="@color/senac_laranja"
                     app:hintTextColor="@color/senac_laranja">
@@ -115,8 +120,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:hint="@string/hint_password"
-                    app:endIconMode="password_toggle"
                     app:boxStrokeColor="@color/senac_laranja"
+                    app:endIconMode="password_toggle"
                     app:hintTextColor="@color/senac_laranja">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -132,10 +137,10 @@
                     android:id="@+id/btnRegister"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
-                    android:padding="12dp"
-                    android:text="@string/btn_register"
+                    android:layout_marginTop="28dp"
                     android:backgroundTint="@color/senac_laranja"
+                    android:padding="14dp"
+                    android:text="@string/btn_register"
                     android:textColor="@color/black"
                     android:textStyle="bold" />
 
@@ -143,11 +148,11 @@
                     android:id="@+id/tvBackToLogin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="20dp"
                     android:text="@string/text_already_have_account"
                     android:textColor="@color/senac_laranja"
-                    android:textStyle="bold"
-                    android:layout_gravity="center_horizontal" />
+                    android:textStyle="bold" />
 
             </LinearLayout>
 

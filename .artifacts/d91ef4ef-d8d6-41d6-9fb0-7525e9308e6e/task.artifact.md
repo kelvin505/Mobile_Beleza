@@ -1,7 +1,5 @@
-- [x] Atualizar cores em `colors.xml`
-- [x] Atualizar temas em `themes.xml`
-- [x] Refatorar `fragment_dashboard.xml` para alinhar com o modelo Web (Cores e Estilos)
-- [x] Ajustar `app_bar_main.xml` (Toolbar preta com linha laranja)
-- [x] Ajustar `content_main.xml` (BottomNavigationView)
-- [x] Verificar consistência visual em outras telas (Splash, Login, etc.)
-- [x] Simplificar Dashboard removendo seções informativas extras (Como Funciona, Depoimentos)
+- [ ] Reverter logo para colorida em `activity_login.xml` e `activity_cadastro.xml`
+- [ ] Mover logo para o canto na Toolbar global (`app_bar_main.xml`)
+- [ ] Mover logo para o canto no cabeçalho da Dashboard (`fragment_dashboard.xml`)
+- [ ] Mover logo para o canto nas telas de Agendamento (`activity_agendamento.xml` e `activity_agendamento_detail.xml`)
+- [ ] Validar se a logo continua branca onde deve ser e colorida onde deve ser

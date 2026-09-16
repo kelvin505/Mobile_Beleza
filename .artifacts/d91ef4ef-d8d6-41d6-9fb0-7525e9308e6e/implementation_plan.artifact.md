@@ -1,50 +1,34 @@
-# Plano de Implementação - Alinhamento Visual Web e Android
+# Plano de Implementação - Atualização e Posicionamento da Logo Senac
 
-Este plano visa unificar a identidade visual do aplicativo Android com o modelo web recém-desenvolvido, adotando a estética "Premium" do Senac (Preto, Laranja e Branco).
+Este plano visa atender à solicitação de atualizar a logo do Senac para a versão branca em locais específicos e ajustar seu posicionamento para os cantos da tela em telas de cabeçalho.
 
-## User Review Required
+## Mudanças Propostas
 
-> [!IMPORTANT]
-> A mudança de cor principal de Azul para Preto/Laranja é uma alteração significativa na identidade visual da marca no aplicativo.
+### 1. Atualização para Logo Branca (`logo_branca_senac`)
 
-## Propostas de Mudanças
+A logo branca será aplicada nos seguintes locais:
+- **Toolbar Global (`app_bar_main.xml`)**: Utilizada pelas telas de Início (Dashboard), Perfil e Histórico.
+- **Dashboard (`fragment_dashboard.xml`)**: Logo no cabeçalho superior.
+- **Telas de Agendamento (`activity_agendamento.xml` e `activity_agendamento_detail.xml`)**: Toolbars específicas.
+- **Menu Lateral (`nav_header_main.xml`)**: Logo no topo da gaveta de navegação.
 
-### Identidade Visual (Cores e Temas)
+### 2. Exceções (Manter Logo Colorida `logosenac`)
 
-#### [MODIFY] [colors.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/values/colors.xml)
-*   Substituir tons de azul pelos tons oficiais da web:
-    *   `senac_laranja`: #F7941E
-    *   `fundo_dark`: #000000
-    *   `fundo_footer`: #0F172A
-    *   `texto_escuro`: #1E293B
-    *   `texto_mutado`: #64748B
-    *   `borda_suave`: #E2E8F0
-    *   `sucesso`: #10B981
+Conforme solicitado, a logo permanecerá na versão colorida original nas seguintes telas:
+- **Splash Screen (`activity_splash.xml`)**
+- **Login (`activity_login.xml`)**
+- **Cadastro (`activity_cadastro.xml`)**
 
-#### [MODIFY] [themes.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/values/themes.xml)
-*   Atualizar `colorPrimary` para `fundo_dark`.
-*   Atualizar `colorSecondary` para `senac_laranja`.
-*   Ajustar `statusBarColor` e outras variantes para refletir o novo esquema.
+### 3. Ajuste de Posicionamento (Mover para o Canto)
 
-### Layout do Dashboard (Home)
-
-#### [MODIFY] [fragment_dashboard.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/fragment_dashboard.xml)
-*   **Header:** Mudar de azul para `fundo_dark` com uma borda inferior laranja.
-*   **Seções:** Implementar o estilo de título com borda lateral laranja (`titulo-secao` na web).
-*   **Cards:** Atualizar o estilo dos cards para usar `fundo_card` (#F8FAFC) e cantos arredondados de 12dp, com elevação suave.
-*   **Hero/Banner:** Adaptar o banner inicial para se assemelhar ao carrossel da web.
-
-### Navegação e Componentes
-
-#### [MODIFY] [app_bar_main.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/app_bar_main.xml)
-*   Garantir que a Toolbar utilize o fundo preto com a linha laranja inferior.
-
-#### [MODIFY] [content_main.xml](file:///C:/Users/kelvin51837106/Music/Mobili_Beleza/app/src/main/res/layout/content_main.xml)
-*   Ajustar as cores da `BottomNavigationView`.
+Nas telas de Início, Perfil e Agendamentos, a logo será movida mais para o canto da tela:
+- **Toolbars (`app_bar_main.xml`, `activity_agendamento.xml`, etc.)**: Alinhamento à direita (`end`) com margem reduzida (8dp).
+- **Dashboard (`fragment_dashboard.xml`)**: Redução do preenchimento lateral do cabeçalho para aproximar a logo da borda direita.
 
 ## Plano de Verificação
 
-### Testes Manuais
-*   Verificar a aplicação do novo tema em todas as telas principais.
-*   Validar o alinhamento das seções no Dashboard com o modelo visual da Web.
-*   Confirmar a legibilidade dos textos com as novas cores de fundo.
+### Verificação Manual
+1.  **Splash/Login/Cadastro**: Confirmar que a logo continua colorida e centralizada (ou conforme layout original).
+2.  **Dashboard**: Verificar se a logo é branca e está mais próxima do canto superior direito.
+3.  **Perfil/Agendamentos**: Verificar na Toolbar se a logo é branca e está alinhada à direita com pouco recuo.
+4.  **Menu Lateral**: Confirmar a logo branca no cabeçalho da navegação.
