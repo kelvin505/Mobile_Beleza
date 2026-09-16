@@ -1,0 +1,9 @@
+- [x] Adicionar campo de endereço no layout `activity_manage_services.xml`
+- [x] Implementar captura e salvamento do endereço em `ManageServicesActivity.java`
+- [x] Verificar e corrigir `applicationId` no `build.gradle.kts` para resolver erro de Splash
+- [x] Validar as alterações e sincronizar o projeto
+- [x] Adicionar campo `status` em `GenericModel.java`
+- [x] Adicionar seletor de status no layout `activity_manage_services.xml`
+- [x] Atualizar `ManageServicesActivity.java` para carregar e salvar o status da unidade
+- [x] Adicionar botão "Salvar Apenas Unidade" no layout `activity_manage_services.xml`
+- [x] Implementar `salvarApenasUnidade()` em `ManageServicesActivity.java`

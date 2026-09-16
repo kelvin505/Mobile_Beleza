@@ -67,10 +67,15 @@
 
 
     <!-- Form Strings -->
+    <string name="label_unit_status">Status da Unidade:</string>
+    <string name="status_active">Ativo</string>
+    <string name="status_inactive">Desativado</string>
+    <string name="hint_address">Endereço</string>
     <string name="hint_service_name">Nome do Serviço</string>
     <string name="hint_service_category">Categoria (ex: Cabelo, Barba)</string>
     <string name="hint_service_specialty">Especialidade</string>
     <string name="hint_service_duration">Duração Estimada (min)</string>
+    <string name="btn_save_unit_only">Salvar Apenas Unidade</string>
     <string name="btn_save_service">Salvar Serviço</string>
     <string name="error_empty_fields">Por favor, preencha todos os campos</string>
 

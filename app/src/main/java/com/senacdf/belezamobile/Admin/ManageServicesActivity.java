@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.senacdf.belezamobile.config.ConexaoMySQL;
+import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.ActivityManageServicesBinding;
 
 import java.sql.Connection;
@@ -49,6 +50,7 @@ public class ManageServicesActivity extends AppCompatActivity {
         });
 
         carregarUnidades();
+        configurarSpinnerStatus();
 
         binding.spManageServiceUnidade.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -56,8 +58,18 @@ public class ManageServicesActivity extends AppCompatActivity {
                 GenericModel selection = unidades.get(position);
                 if (selection.getId() == -1) {
                     binding.tilNewUnitName.setVisibility(View.VISIBLE);
+                    binding.etServiceAddress.setText("");
+                    binding.spUnitStatus.setSelection(0); // Ativo por padrão para novas
                 } else {
                     binding.tilNewUnitName.setVisibility(View.GONE);
+                    binding.etServiceAddress.setText(selection.getAddress() != null ? selection.getAddress() : "");
+
+                    // Selecionar status correto
+                    if ("D".equals(selection.getStatus())) {
+                        binding.spUnitStatus.setSelection(1);
+                    } else {
+                        binding.spUnitStatus.setSelection(0);
+                    }
                 }
             }
             @Override
@@ -65,20 +77,28 @@ public class ManageServicesActivity extends AppCompatActivity {
         });
 
         binding.btnSaveNewService.setOnClickListener(v -> salvarServico());
+        binding.btnSaveUnitOnly.setOnClickListener(v -> salvarApenasUnidade());
+    }
+
+    private void configurarSpinnerStatus() {
+        String[] statusOptions = {getString(R.string.status_active), getString(R.string.status_inactive)};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, statusOptions);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.spUnitStatus.setAdapter(adapter);
     }
 
     private void carregarUnidades() {
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             try {
-                PreparedStatement ps = conexao.prepareStatement("SELECT id_unidade, nome_unidade FROM unidade WHERE situacao = 'A'");
+                PreparedStatement ps = conexao.prepareStatement("SELECT id_unidade, nome_unidade, endereco, situacao FROM unidade");
                 ResultSet rs = ps.executeQuery();
                 unidades.clear();
                 // Adicionar opção de cadastro manual
                 unidades.add(new GenericModel(-1, "--- Cadastrar Nova Unidade ---"));
                 
                 while (rs.next()) {
-                    unidades.add(new GenericModel(rs.getInt(1), rs.getString(2)));
+                    unidades.add(new GenericModel(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4)));
                 }
                 ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, unidades);
                 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -91,11 +111,57 @@ public class ManageServicesActivity extends AppCompatActivity {
         }
     }
 
+    private void salvarApenasUnidade() {
+        String endereco = binding.etServiceAddress.getText().toString().trim();
+        String novaUnidadeNome = binding.etNewUnitName.getText().toString().trim();
+        GenericModel unidadeSelecionada = (GenericModel) binding.spManageServiceUnidade.getSelectedItem();
+        String statusFinal = binding.spUnitStatus.getSelectedItemPosition() == 0 ? "A" : "D";
+
+        if (unidadeSelecionada == null) return;
+
+        if (unidadeSelecionada.getId() == -1 && novaUnidadeNome.isEmpty()) {
+            Toast.makeText(this, "Digite o nome da nova unidade", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Connection conexao = ConexaoMySQL.conectar();
+        if (conexao != null) {
+            try {
+                if (unidadeSelecionada.getId() == -1) {
+                    PreparedStatement psU = conexao.prepareStatement("INSERT INTO unidade (nome_unidade, situacao, endereco) VALUES (?, ?, ?)");
+                    psU.setString(1, novaUnidadeNome);
+                    psU.setString(2, statusFinal);
+                    psU.setString(3, endereco);
+                    psU.executeUpdate();
+                    psU.close();
+                    Toast.makeText(this, "Nova unidade cadastrada!", Toast.LENGTH_SHORT).show();
+                } else {
+                    PreparedStatement psU = conexao.prepareStatement("UPDATE unidade SET endereco = ?, situacao = ? WHERE id_unidade = ?");
+                    psU.setString(1, endereco);
+                    psU.setString(2, statusFinal);
+                    psU.setInt(3, unidadeSelecionada.getId());
+                    psU.executeUpdate();
+                    psU.close();
+                    Toast.makeText(this, "Unidade atualizada!", Toast.LENGTH_SHORT).show();
+                }
+                carregarUnidades(); // Recarrega a lista
+                binding.etNewUnitName.setText(""); // Limpa se for nova
+            } catch (SQLException e) {
+                Toast.makeText(this, "Erro ao salvar unidade: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            } finally {
+                ConexaoMySQL.fecharConexao(conexao);
+            }
+        }
+    }
+
     private void salvarServico() {
         String nome = binding.etServiceName.getText().toString().trim();
         String desc = binding.etServiceDescription.getText().toString().trim();
+        String endereco = binding.etServiceAddress.getText().toString().trim();
         String novaUnidadeNome = binding.etNewUnitName.getText().toString().trim();
         GenericModel unidadeSelecionada = (GenericModel) binding.spManageServiceUnidade.getSelectedItem();
+
+        String statusFinal = binding.spUnitStatus.getSelectedItemPosition() == 0 ? "A" : "D";
 
         if (nome.isEmpty() || unidadeSelecionada == null) {
             Toast.makeText(this, "Preencha o nome do serviço", Toast.LENGTH_SHORT).show();
@@ -115,14 +181,24 @@ public class ManageServicesActivity extends AppCompatActivity {
 
                 int idUnidadeFinal = unidadeSelecionada.getId();
 
-                // 1. Criar nova unidade se necessário
+                // 1. Criar nova unidade se necessário ou atualizar endereço da existente
                 if (idUnidadeFinal == -1) {
-                    PreparedStatement psU = conexao.prepareStatement("INSERT INTO unidade (nome_unidade, situacao) VALUES (?, 'A')", Statement.RETURN_GENERATED_KEYS);
+                    PreparedStatement psU = conexao.prepareStatement("INSERT INTO unidade (nome_unidade, situacao, endereco) VALUES (?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
                     psU.setString(1, novaUnidadeNome);
+                    psU.setString(2, statusFinal);
+                    psU.setString(3, endereco);
                     psU.executeUpdate();
                     ResultSet rsU = psU.getGeneratedKeys();
                     if (rsU.next()) idUnidadeFinal = rsU.getInt(1);
                     rsU.close(); psU.close();
+                } else {
+                    // Opcional: Atualizar endereço e status da unidade existente se mudou
+                    PreparedStatement psU = conexao.prepareStatement("UPDATE unidade SET endereco = ?, situacao = ? WHERE id_unidade = ?");
+                    psU.setString(1, endereco);
+                    psU.setString(2, statusFinal);
+                    psU.setInt(3, idUnidadeFinal);
+                    psU.executeUpdate();
+                    psU.close();
                 }
 
                 // 2. Inserir em produto (Nome e Descrição apenas)
