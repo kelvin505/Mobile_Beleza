@@ -16,7 +16,9 @@ import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.ActivityMainBinding;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -30,15 +32,25 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.appBarMain.toolbar);
-        if (binding.appBarMain.fab != null) {
-            binding.appBarMain.fab.setOnClickListener(view -> Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).setAnchorView(R.id.fab).show());
+
+        // O FAB pode estar no appBarMain (w600dp) ou no contentMain (w1240dp)
+        FloatingActionButton tempFab = binding.appBarMain.fab;
+        if (tempFab == null) tempFab = binding.appBarMain.contentMain.fab;
+
+        final FloatingActionButton fab = tempFab;
+        if (fab != null) {
+            fab.setOnClickListener(view -> Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
+                    .setAction("Action", null).setAnchorView(fab).show());
         }
+
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_main);
         assert navHostFragment != null;
         NavController navController = navHostFragment.getNavController();
 
+        // O NavigationView pode estar no root (w600dp) ou no contentMain (w1240dp)
         NavigationView navigationView = binding.navView;
+        if (navigationView == null) navigationView = binding.appBarMain.contentMain.navView;
+
         if (navigationView != null) {
             mAppBarConfiguration = new AppBarConfiguration.Builder(
                     R.id.nav_Dashboard)
