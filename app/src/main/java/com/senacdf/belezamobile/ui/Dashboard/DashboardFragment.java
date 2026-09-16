@@ -14,7 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.senacdf.belezamobile.Agendamento.AgendamentoActivity;
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.FragmentDashboardBinding;
 

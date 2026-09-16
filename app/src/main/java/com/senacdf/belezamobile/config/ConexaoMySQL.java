@@ -1,15 +1,16 @@
-package com.senacdf.belezamobile;
+package com.senacdf.belezamobile.config;
 
 import android.os.StrictMode;
 
+import com.senacdf.belezamobile.BuildConfig;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class ConexaoMySQL {
-    private static final String URL = "jdbc:mysql://10.0.2.2:3307/beleza_db";
-    private static final String USUARIO = "senac"; //super usuario do banco de dados
-    private static final String SENHA = "123";
+    private static final String URL = BuildConfig.DB_URL;
+    private static final String USUARIO = BuildConfig.DB_USUARIO;
+    private static final String SENHA = BuildConfig.DB_SENHA;
 
     public static Connection conectar() {
         try {

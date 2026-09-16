@@ -3,7 +3,6 @@ package com.senacdf.belezamobile.Login;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -13,7 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.senacdf.belezamobile.Cadastro.Cadastro;
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.MainActivity;
 import com.senacdf.belezamobile.databinding.ActivityLoginBinding;
 

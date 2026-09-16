@@ -1,5 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+val dotenv = Properties()
+val dotenvFile = project.rootProject.file(".env")
+if (dotenvFile.exists()) {
+    dotenv.load(dotenvFile.inputStream())
 }
 
 android {
@@ -18,6 +26,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "DB_URL", "\"${dotenv.getProperty("URL") ?: ""}\"")
+        buildConfigField("String", "DB_USUARIO", "\"${dotenv.getProperty("USUARIO") ?: ""}\"")
+        buildConfigField("String", "DB_SENHA", "\"${dotenv.getProperty("SENHA") ?: ""}\"")
     }
 
     buildTypes {
@@ -33,6 +45,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
