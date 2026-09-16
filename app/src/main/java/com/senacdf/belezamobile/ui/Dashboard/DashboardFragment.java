@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.senacdf.belezamobile.Agendamento.AgendamentoActivity;
 import com.senacdf.belezamobile.Agendamento.AgendamentoDetailActivity;
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.FragmentDashboardBinding;
 import com.senacdf.belezamobile.databinding.ItemAppointmentCardBinding;

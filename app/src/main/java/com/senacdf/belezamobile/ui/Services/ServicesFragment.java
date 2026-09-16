@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.databinding.FragmentServicesBinding;
 import com.senacdf.belezamobile.databinding.ItemServiceBinding;
 

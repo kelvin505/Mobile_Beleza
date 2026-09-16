@@ -9,7 +9,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.databinding.ActivityCadastroBinding;
 
 import org.mindrot.jbcrypt.BCrypt;

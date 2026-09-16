@@ -14,7 +14,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.ActivityManageServicesBinding;
 
@@ -63,7 +63,7 @@ public class ManageServicesActivity extends AppCompatActivity {
                 } else {
                     binding.tilNewUnitName.setVisibility(View.GONE);
                     binding.etServiceAddress.setText(selection.getAddress() != null ? selection.getAddress() : "");
-                    
+
                     // Selecionar status correto
                     if ("D".equals(selection.getStatus())) {
                         binding.spUnitStatus.setSelection(1);
@@ -160,7 +160,7 @@ public class ManageServicesActivity extends AppCompatActivity {
         String endereco = binding.etServiceAddress.getText().toString().trim();
         String novaUnidadeNome = binding.etNewUnitName.getText().toString().trim();
         GenericModel unidadeSelecionada = (GenericModel) binding.spManageServiceUnidade.getSelectedItem();
-        
+
         String statusFinal = binding.spUnitStatus.getSelectedItemPosition() == 0 ? "A" : "D";
 
         if (nome.isEmpty() || unidadeSelecionada == null) {

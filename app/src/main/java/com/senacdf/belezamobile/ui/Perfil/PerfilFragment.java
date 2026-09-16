@@ -18,7 +18,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 
 import com.senacdf.belezamobile.Admin.AdminActivity;
-import com.senacdf.belezamobile.ConexaoMySQL;
+import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.Login.Login;
 import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.FragmentPerfilBinding;
@@ -29,7 +29,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Objects;
 
 public class PerfilFragment extends Fragment {
 
