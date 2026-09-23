@@ -14,7 +14,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 
 import com.senacdf.belezamobile.Admin.AdminActivity;
@@ -72,18 +71,6 @@ public class PerfilFragment extends Fragment {
 
     private void setupConfiguracoes() {
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-
-        // Modo Escuro
-        boolean darkMode = preferences.getBoolean("dark_mode", false);
-        binding.switchDarkMode.setChecked(darkMode);
-        binding.switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            preferences.edit().putBoolean("dark_mode", isChecked).apply();
-            if (isChecked) {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-            } else {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-            }
-        });
 
         // Notificações
         boolean notifications = preferences.getBoolean("notifications", true);
