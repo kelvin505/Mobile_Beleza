@@ -1,45 +1,45 @@
-# Implementation Plan - Registration Form Validations and Confirm Password Field
+# Plano de Implementação - Validações no Formulário de Cadastro e Campo Confirmar Senha
 
-Enhance the registration screen (`Cadastro.java` and `activity_cadastro.xml`) with comprehensive field validation, Gmail domain check, phone character limit (11 characters), strong password requirements, and a new "Confirm Password" field.
+Adicionar validações robustas na tela de cadastro (`Cadastro.java` e `activity_cadastro.xml`), incluindo preenchimento obrigatório de todos os campos, validação de e-mail terminando com `@gmail.com`, limite de 11 caracteres para o telefone, validação de senha forte, adição do campo "Confirmar Senha" e verificação se as senhas coincidem.
 
-## User Review Required
+## Revisão do Usuário Necessária
 
 > [!IMPORTANT]
-> Please review the specific validation rules proposed for the registration screen:
-> 1. **All Fields Required**: Name, Email, Phone, Password, and Confirm Password must not be empty.
-> 2. **Email Validation**: Must be a valid email ending with `@gmail.com`.
-> 3. **Phone Validation**: Must have exactly 11 characters (e.g., DDD + 9 digits) with `android:maxLength="11"`.
-> 4. **Strong Password Validation**: Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.
-> 5. **Password Confirmation**: Password and Confirm Password must match exactly.
-> 6. **New UI Field**: Added `tilConfirmPassword` / `etConfirmPassword` in `activity_cadastro.xml`.
+> Por favor, revise as regras de validação propostas para a tela de cadastro:
+> 1. **Todos os Campos Obrigatórios**: Nome, E-mail, Telefone, Senha e Confirmar Senha devem estar preenchidos.
+> 2. **Validação de E-mail**: Deve conter/terminar com `@gmail.com`.
+> 3. **Validação de Telefone**: Deve ter exatamente 11 caracteres (ex: DDD + 9 dígitos), com limite de 11 caracteres via `android:maxLength="11"`.
+> 4. **Validação de Senha Forte**: A senha deve ter no mínimo 8 caracteres, contendo pelo menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial.
+> 5. **Confirmação de Senha**: Os campos Senha e Confirmar Senha devem ser idênticos.
+> 6. **Novo Campo na UI**: Adicionado `tilConfirmPassword` e `etConfirmPassword` em `activity_cadastro.xml`.
 
-## Proposed Changes
+## Mudanças Propostas
 
 ### UI / Layout
 
 #### [MODIFY] [activity_cadastro.xml](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/res/layout/activity_cadastro.xml)
-- Add `android:maxLength="11"` and `android:inputType="phone"` to `etPhone`.
-- Add a new `com.google.android.material.textfield.TextInputLayout` (`tilConfirmPassword`) and `TextInputEditText` (`etConfirmPassword`) with `android:inputType="textPassword"` and `app:endIconMode="password_toggle"` right after password field.
+- Adicionar `android:maxLength="11"` e `android:inputType="phone"` em `etPhone`.
+- Adicionar `com.google.android.material.textfield.TextInputLayout` (`tilConfirmPassword`) e `TextInputEditText` (`etConfirmPassword`) com `android:inputType="textPassword"` e `app:endIconMode="password_toggle"` logo abaixo do campo de senha.
 
 ### Strings
 
 #### [MODIFY] [strings.xml](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/res/values/strings.xml)
-- Add string resource `hint_confirm_password` ("Confirmar Senha").
+- Adicionar o recurso de string `hint_confirm_password` ("Confirmar Senha").
 
-### Logic / Activity
+### Lógica / Activity
 
 #### [MODIFY] [Cadastro.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Cadastro/Cadastro.java)
-- Update `cadastrarUsuario()` to:
-  - Check that all fields are filled.
-  - Validate email contains/ends with `@gmail.com`.
-  - Validate phone length is 11 characters.
-  - Validate password strength (min 8 chars, uppercase, lowercase, number, special char).
-  - Validate password equals confirmation password.
+- Atualizar `cadastrarUsuario()` para:
+  - Verificar se todos os campos estão preenchidos.
+  - Validar se o e-mail contém `@gmail.com`.
+  - Validar se o telefone possui exatamente 11 caracteres.
+  - Validar se a senha é forte (mínimo 8 caracteres, maiúscula, minúscula, número e caractere especial).
+  - Validar se a senha e a confirmação de senha conferem.
 
-## Verification Plan
+## Plano de Verificação
 
-### Automated Tests
-- Build project using `gradle_build` to ensure no compilation or resource errors.
+### Testes Automatizados
+- Compilar o projeto usando `gradle_build` para garantir que não há erros de compilação ou de recursos.
 
-### Manual Verification
-- Deploy the app and test the registration screen with invalid cases (empty fields, non-gmail email, phone < or > 11 chars, weak password, mismatched passwords) and valid cases.
+### Verificação Manual
+- Executar o aplicativo e testar a tela de cadastro com casos inválidos (campos vazios, e-mail sem @gmail.com, telefone com menos/mais de 11 caracteres, senha fraca, senhas divergentes) e com casos válidos.

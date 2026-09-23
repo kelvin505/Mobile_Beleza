@@ -14,7 +14,7 @@ Implementação de validações e novos campos na tela de cadastro do aplicativo
 ### 2. Lógica e Validações
 - **[Cadastro.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Cadastro/Cadastro.java)**:
   - Validação de preenchimento obrigatório para todos os campos (Nome, E-mail, Telefone, Senha e Confirmar Senha).
-  - Validação do e-mail para garantir que termina com `@gmail.com`.
+  - Atualizada a validação do e-mail para exigir a presença de `@` e `.` (formato de e-mail padrão).
   - Validação do telefone para garantir exatamente 11 caracteres.
   - Validação de senha forte (`isStrongPassword`: mínimo de 8 caracteres, contendo letra maiúscula, letra minúscula, número e caractere especial).
   - Validação de correspondência entre senha e confirmação de senha.

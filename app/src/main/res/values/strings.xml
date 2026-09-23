@@ -36,6 +36,7 @@
     <string name="title_register">Criar Conta</string>
     <string name="hint_name">Nome Completo</string>
     <string name="hint_phone">Telefone</string>
+    <string name="hint_confirm_password">Confirmar Senha</string>
     <string name="btn_register">Finalizar Cadastro</string>
     <string name="text_already_have_account">Já tem uma conta? Faça Login</string>
     <string name="hello_blank_fragment">Bem-vindo ao Salão Senac</string>
