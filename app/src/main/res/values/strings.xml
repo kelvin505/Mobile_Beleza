@@ -105,7 +105,6 @@
 
     <!-- Perfil Settings Strings -->
     <string name="title_settings">Configurações do App</string>
-    <string name="label_dark_mode">Modo Noturno</string>
     <string name="label_notifications">Notificações Push</string>
     <string name="label_change_password">Alterar Senha</string>
     <string name="app_version">Versão 2.0.0 - Salão Senac</string>
