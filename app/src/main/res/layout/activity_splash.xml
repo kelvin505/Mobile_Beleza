@@ -5,49 +5,21 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0F8FF">
+    android:background="#121212">
 
-    <!-- Logo centralizado levemente acima do meio -->
+    <!-- Logo centralizado na splash -->
     <ImageView
         android:id="@+id/imgLogo"
-        android:layout_width="220dp"
-        android:layout_height="220dp"
-        android:contentDescription="Logo Senac"
-        android:src="@drawable/logosenac"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:contentDescription="@string/desc_logo_senac"
+        android:scaleType="fitCenter"
+        android:src="@drawable/logo_inserir_titulo"
         app:layout_constraintBottom_toTopOf="@+id/guideline_h"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.8" />
-
-    <!-- Nome do Aplicativo -->
-    <TextView
-        android:id="@+id/tvAppName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:letterSpacing="0.05"
-        android:text="@string/app_name_splash"
-        android:textColor="@color/primary_blue"
-        android:textSize="32sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/imgLogo" />
-
-    <!-- Subtítulo -->
-    <TextView
-        android:id="@+id/tvSubtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:alpha="0.8"
-        android:text="@string/app_subtitle_splash"
-        android:textColor="#4B5563"
-        android:textSize="18sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvAppName" />
+        app:layout_constraintVertical_bias="0.5" />
 
     <!-- Guideline para auxiliar o posicionamento -->
     <androidx.constraintlayout.widget.Guideline
@@ -55,16 +27,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.5" />
+        app:layout_constraintGuide_percent="0.6" />
 
     <!-- Barra de carregamento estilizada no rodapé -->
     <ProgressBar
         android:id="@+id/pbLoading"
-        style="?android:attr/progressBarStyleSmall"
+        style="?android:attr/progressBarStyleLarge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="48dp"
-        android:indeterminateTint="#1E3A8A"
+        android:layout_marginBottom="64dp"
+        android:indeterminateTint="#D48924"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
