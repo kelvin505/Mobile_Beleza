@@ -19,6 +19,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.concurrent.Executors;
 
 public class Cadastro extends AppCompatActivity {
 
@@ -56,56 +57,81 @@ public class Cadastro extends AppCompatActivity {
             return;
         }
 
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sqlUsuario = "INSERT INTO usuario (email, nome_usuario, senha) VALUES (?, ?, ?)";
-            String sqlModelo = "INSERT INTO modelo (id_usuario, telefone) VALUES (?, ?)";
-            
+        binding.btnRegister.setEnabled(false);
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Connection conexao = null;
             try {
-                conexao.setAutoCommit(false); // Transação
-                
-                // 1. Criptografar a senha
-                String senhaCriptografada = BCrypt.hashpw(senha, BCrypt.gensalt());
-
-                // 2. Inserir na tabela usuario
-                PreparedStatement psUsuario = conexao.prepareStatement(sqlUsuario, Statement.RETURN_GENERATED_KEYS);
-                psUsuario.setString(1, email);
-                psUsuario.setString(2, nome);
-                psUsuario.setString(3, senhaCriptografada);
-
-                int affectedRows = psUsuario.executeUpdate();
-
-                if (affectedRows > 0) {
-                    ResultSet generatedKeys = psUsuario.getGeneratedKeys();
-                    if (generatedKeys.next()) {
-                        int idUsuario = generatedKeys.getInt(1);
+                conexao = ConexaoMySQL.conectar();
+                if (conexao != null) {
+                    String sqlUsuario = "INSERT INTO usuario (email, nome_usuario, senha) VALUES (?, ?, ?)";
+                    String sqlModelo = "INSERT INTO modelo (id_usuario, telefone) VALUES (?, ?)";
+                    
+                    try {
+                        conexao.setAutoCommit(false); // Transação
                         
-                        // 3. Inserir na tabela modelo
-                        PreparedStatement psModelo = conexao.prepareStatement(sqlModelo);
-                        psModelo.setInt(1, idUsuario);
-                        psModelo.setString(2, telefone);
-                        psModelo.executeUpdate();
-                        psModelo.close();
-                        
-                        conexao.commit();
-                        Toast.makeText(this, "Usuário cadastrado com sucesso!", Toast.LENGTH_SHORT).show();
-                        finish(); 
+                        // 1. Criptografar a senha
+                        String senhaCriptografada = BCrypt.hashpw(senha, BCrypt.gensalt());
+
+                        // 2. Inserir na tabela usuario
+                        PreparedStatement psUsuario = conexao.prepareStatement(sqlUsuario, Statement.RETURN_GENERATED_KEYS);
+                        psUsuario.setString(1, email);
+                        psUsuario.setString(2, nome);
+                        psUsuario.setString(3, senhaCriptografada);
+
+                        int affectedRows = psUsuario.executeUpdate();
+
+                        if (affectedRows > 0) {
+                            ResultSet generatedKeys = psUsuario.getGeneratedKeys();
+                            if (generatedKeys.next()) {
+                                int idUsuario = generatedKeys.getInt(1);
+                                
+                                // 3. Inserir na tabela modelo
+                                PreparedStatement psModelo = conexao.prepareStatement(sqlModelo);
+                                psModelo.setInt(1, idUsuario);
+                                psModelo.setString(2, telefone);
+                                psModelo.executeUpdate();
+                                psModelo.close();
+                                
+                                conexao.commit();
+                                runOnUiThread(() -> {
+                                    Toast.makeText(Cadastro.this, "Usuário cadastrado com sucesso!", Toast.LENGTH_SHORT).show();
+                                    finish();
+                                });
+                            }
+                            generatedKeys.close();
+                        } else {
+                            conexao.rollback();
+                            mostrarMensagem("Erro ao realizar cadastro");
+                        }
+
+                        psUsuario.close();
+
+                    } catch (SQLException e) {
+                        try { if (conexao != null) conexao.rollback(); } catch (SQLException ex) {}
+                        mostrarMensagem("Erro no banco de dados: " + e.getMessage());
+                    } finally {
+                        ConexaoMySQL.fecharConexao(conexao);
                     }
-                    generatedKeys.close();
                 } else {
-                    conexao.rollback();
-                    Toast.makeText(this, "Erro ao realizar cadastro", Toast.LENGTH_SHORT).show();
+                    String erro = ConexaoMySQL.getLastError();
+                    if (erro == null || erro.trim().isEmpty()) {
+                        erro = "Verifique a conexão de rede ou as configurações do servidor";
+                    }
+                    mostrarMensagem("Erro ao conectar ao servidor: " + erro);
                 }
-
-                psUsuario.close();
-                ConexaoMySQL.fecharConexao(conexao);
-
-            } catch (SQLException e) {
-                try { conexao.rollback(); } catch (SQLException ex) {}
-                Toast.makeText(this, "Erro no banco de dados: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            } catch (Throwable e) {
+                mostrarMensagem("Erro ao cadastrar: " + e.getMessage());
+            } finally {
+                runOnUiThread(() -> binding.btnRegister.setEnabled(true));
             }
-        } else {
-            Toast.makeText(this, "Erro ao conectar ao servidor", Toast.LENGTH_SHORT).show();
-        }
+        });
+    }
+
+    private void mostrarMensagem(String mensagem) {
+        runOnUiThread(() -> {
+            binding.btnRegister.setEnabled(true);
+            Toast.makeText(Cadastro.this, mensagem, Toast.LENGTH_LONG).show();
+        });
     }
 }

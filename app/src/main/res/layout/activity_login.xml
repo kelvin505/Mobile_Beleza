@@ -101,6 +101,15 @@
                 android:textColor="@color/black"
                 android:textStyle="bold" />
 
+            <ProgressBar
+                android:id="@+id/progressBarLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:indeterminateTint="@color/senac_laranja"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvRegister"
                 android:layout_width="wrap_content"

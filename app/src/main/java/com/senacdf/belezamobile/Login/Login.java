@@ -3,6 +3,8 @@ package com.senacdf.belezamobile.Login;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -21,10 +23,11 @@ import org.mindrot.jbcrypt.BCrypt;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.util.concurrent.Executors;
 
 public class Login extends AppCompatActivity {
 
+    private static final String TAG = "Login";
     private ActivityLoginBinding binding;
 
     @Override
@@ -66,65 +69,123 @@ public class Login extends AppCompatActivity {
             return;
         }
 
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "SELECT * FROM usuario WHERE email = ?";
+        mostrarCarregamento(true);
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Connection conexao = null;
             try {
-                PreparedStatement preparedStatement = conexao.prepareStatement(sql);
-                preparedStatement.setString(1, email);
+                conexao = ConexaoMySQL.conectar();
+                if (conexao != null) {
+                    String sql = "SELECT * FROM usuario WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))";
+                    PreparedStatement preparedStatement = conexao.prepareStatement(sql);
+                    preparedStatement.setString(1, email);
 
-                ResultSet resultSet = preparedStatement.executeQuery();
+                    ResultSet resultSet = preparedStatement.executeQuery();
 
-                if (resultSet.next()) {
-                    String senhaHashed = resultSet.getString("senha");
+                    if (resultSet.next()) {
+                        String senhaHashed = resultSet.getString("senha");
 
-                    // Verificar a senha usando BCrypt
-                    if (BCrypt.checkpw(senha, senhaHashed)) {
-                        // Login com sucesso
-                        String nomeUsuario = resultSet.getString("nome_usuario");
-                        int idUsuario = resultSet.getInt("id_usuario");
-                        
-                        // Verificar se é instrutor (Admin)
-                        int nivel = 1;
-                        PreparedStatement psAdmin = conexao.prepareStatement("SELECT id_instrutor FROM instrutor WHERE id_usuario = ?");
-                        psAdmin.setInt(1, idUsuario);
-                        ResultSet rsAdmin = psAdmin.executeQuery();
-                        if (rsAdmin.next()) {
-                            nivel = 2;
+                        boolean senhaValida = false;
+                        if (senhaHashed != null) {
+                            String hashLimpa = senhaHashed.trim();
+                            if (hashLimpa.startsWith("$2")) {
+                                try {
+                                    senhaValida = BCrypt.checkpw(senha, hashLimpa);
+                                } catch (Exception ex) {
+                                    Log.e(TAG, "Erro ao verificar BCrypt, tentando comparação direta", ex);
+                                    senhaValida = senha.equals(senhaHashed) || senha.equals(hashLimpa);
+                                }
+                            } else {
+                                senhaValida = senha.equals(senhaHashed) || senha.equals(hashLimpa);
+                            }
                         }
-                        rsAdmin.close(); psAdmin.close();
 
-                        // Salvar dados do usuário
-                        SharedPreferences preferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
-                        SharedPreferences.Editor editor = preferences.edit();
-                        editor.putInt("id_usuario", idUsuario);
-                        editor.putString("nome_usuario", nomeUsuario);
-                        editor.putInt("user_level", nivel); // Salvar nível localmente
-                        editor.putString("last_email", email); // Lembrar e-mail para a próxima vez
-                        editor.apply();
+                        if (senhaValida) {
+                            // Login com sucesso
+                            String nomeUsuario = resultSet.getString("nome_usuario");
+                            int idUsuario = resultSet.getInt("id_usuario");
+                            
+                            // Verificar se é instrutor (Admin) isoladamente
+                            int nivel = 1;
+                            try {
+                                PreparedStatement psAdmin = conexao.prepareStatement("SELECT id_instrutor FROM instrutor WHERE id_usuario = ?");
+                                psAdmin.setInt(1, idUsuario);
+                                ResultSet rsAdmin = psAdmin.executeQuery();
+                                if (rsAdmin.next()) {
+                                    nivel = 2;
+                                }
+                                rsAdmin.close();
+                                psAdmin.close();
+                            } catch (Exception e) {
+                                Log.w(TAG, "Não foi possível verificar status de instrutor: " + e.getMessage());
+                            }
 
-                        Toast.makeText(this, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent(Login.this, MainActivity.class);
-                        startActivity(intent);
-                        finish(); // Fecha a tela de login
+                            // Salvar dados do usuário
+                            SharedPreferences preferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
+                            SharedPreferences.Editor editor = preferences.edit();
+                            editor.putInt("id_usuario", idUsuario);
+                            editor.putString("nome_usuario", nomeUsuario);
+                            editor.putInt("user_level", nivel);
+                            editor.putString("last_email", email);
+                            editor.apply();
+
+                            runOnUiThread(() -> {
+                                mostrarCarregamento(false);
+                                Toast.makeText(Login.this, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show();
+                                Intent intent = new Intent(Login.this, MainActivity.class);
+                                startActivity(intent);
+                                finish();
+                            });
+                            
+                            resultSet.close();
+                            preparedStatement.close();
+                            ConexaoMySQL.fecharConexao(conexao);
+                            return;
+                        } else {
+                            // Falha na senha
+                            mostrarMensagem("E-mail ou senha incorretos");
+                        }
+
+                        resultSet.close();
+                        preparedStatement.close();
                     } else {
-                        // Falha na senha
-                        Toast.makeText(this, "E-mail ou senha incorretos", Toast.LENGTH_SHORT).show();
+                        // Usuário não encontrado
+                        mostrarMensagem("E-mail ou senha incorretos");
                     }
+
+                    ConexaoMySQL.fecharConexao(conexao);
                 } else {
-                    // Usuário não encontrado
-                    Toast.makeText(this, "E-mail ou senha incorretos", Toast.LENGTH_SHORT).show();
+                    String erro = ConexaoMySQL.getLastError();
+                    if (erro == null || erro.trim().isEmpty()) {
+                        erro = "Verifique a conexão de rede ou as configurações do servidor";
+                    }
+                    mostrarMensagem("Erro ao conectar ao servidor: " + erro);
                 }
-
-                resultSet.close();
-                preparedStatement.close();
-                ConexaoMySQL.fecharConexao(conexao);
-
-            } catch (SQLException e) {
-                Toast.makeText(this, "Erro ao consultar banco de dados: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            } catch (Throwable e) {
+                Log.e(TAG, "Erro no login", e);
+                mostrarMensagem("Erro no login: " + e.getMessage());
+            } finally {
+                if (conexao != null) {
+                    ConexaoMySQL.fecharConexao(conexao);
+                }
+                runOnUiThread(() -> mostrarCarregamento(false));
             }
-        } else {
-            Toast.makeText(this, "Erro ao conectar ao servidor", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void mostrarCarregamento(boolean carregando) {
+        if (binding.progressBarLogin != null) {
+            binding.progressBarLogin.setVisibility(carregando ? View.VISIBLE : View.GONE);
         }
+        binding.btnLogin.setEnabled(!carregando);
+        binding.etEmail.setEnabled(!carregando);
+        binding.etPassword.setEnabled(!carregando);
+    }
+
+    private void mostrarMensagem(String mensagem) {
+        runOnUiThread(() -> {
+            mostrarCarregamento(false);
+            Toast.makeText(Login.this, mensagem, Toast.LENGTH_LONG).show();
+        });
     }
 }
