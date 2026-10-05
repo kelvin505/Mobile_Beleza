@@ -45,15 +45,37 @@ public class Cadastro extends AppCompatActivity {
 
     private void cadastrarUsuario() {
         if (binding.etNome.getText() == null || binding.etEmailRegister.getText() == null ||
-            binding.etPhone.getText() == null || binding.etPasswordRegister.getText() == null) return;
+            binding.etPhone.getText() == null || binding.etPasswordRegister.getText() == null ||
+            binding.etConfirmPassword.getText() == null) return;
 
         String nome = binding.etNome.getText().toString().trim();
         String email = binding.etEmailRegister.getText().toString().trim();
         String telefone = binding.etPhone.getText().toString().trim();
         String senha = binding.etPasswordRegister.getText().toString().trim();
+        String confirmarSenha = binding.etConfirmPassword.getText().toString().trim();
 
-        if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || senha.isEmpty()) {
+        if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || senha.isEmpty() || confirmarSenha.isEmpty()) {
             Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!email.contains("@") || !email.contains(".")) {
+            Toast.makeText(this, "O e-mail deve conter '@' e '.'", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (telefone.length() != 11) {
+            Toast.makeText(this, "O telefone deve ter exatamente 11 caracteres", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!isStrongPassword(senha)) {
+            Toast.makeText(this, "Senha fraca! Use pelo menos 8 caracteres com maiúscula, minúscula, número e caractere especial.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!senha.equals(confirmarSenha)) {
+            Toast.makeText(this, "As senhas não coincidem", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -126,6 +148,26 @@ public class Cadastro extends AppCompatActivity {
                 runOnUiThread(() -> binding.btnRegister.setEnabled(true));
             }
         });
+    }
+
+    private boolean isStrongPassword(String password) {
+        if (password.length() < 8) return false;
+        boolean hasUpper = false;
+        boolean hasLower = false;
+        boolean hasDigit = false;
+        boolean hasSpecial = false;
+        for (char c : password.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                hasUpper = true;
+            } else if (Character.isLowerCase(c)) {
+                hasLower = true;
+            } else if (Character.isDigit(c)) {
+                hasDigit = true;
+            } else {
+                hasSpecial = true;
+            }
+        }
+        return hasUpper && hasLower && hasDigit && hasSpecial;
     }
 
     private void mostrarMensagem(String mensagem) {
