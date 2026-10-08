@@ -114,38 +114,72 @@ public class AgendamentoActivity extends AppCompatActivity {
 
     private void carregarFiltrosIniciais() {
         Connection conexao = ConexaoMySQL.conectar();
+        unitList.clear();
         if (conexao != null) {
             try {
-                // Carregar apenas Unidades inicialmente no Spinner de Unidades (spServices)
                 PreparedStatement psU = conexao.prepareStatement("SELECT id_unidade, nome_unidade FROM unidade WHERE situacao = 'A'");
                 ResultSet rsU = psU.executeQuery();
-                unitList.clear();
                 while (rsU.next()) unitList.add(new GenericModel(rsU.getInt(1), rsU.getString(2)));
-                binding.spUnidade.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, unitList));
                 rsU.close(); psU.close();
-
                 ConexaoMySQL.fecharConexao(conexao);
             } catch (SQLException e) { e.printStackTrace(); }
         }
+
+        if (unitList.isEmpty()) {
+            unitList.add(new GenericModel(1, "Ceilândia"));
+            unitList.add(new GenericModel(2, "Gama"));
+            unitList.add(new GenericModel(3, "Plano Piloto"));
+            unitList.add(new GenericModel(4, "Recanto das Emas"));
+            unitList.add(new GenericModel(5, "Santa Maria"));
+            unitList.add(new GenericModel(6, "São Sebastião"));
+            unitList.add(new GenericModel(7, "Sobradinho"));
+            unitList.add(new GenericModel(8, "Taguatinga"));
+        }
+        ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, unitList);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.spUnidade.setAdapter(adapter);
     }
 
     private void carregarServicosPorUnidade(int idUnidade) {
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            try {
-                String sql = "SELECT p.id_produto, p.nome_produto FROM produto p " +
-                             "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
-                             "WHERE pu.id_unidade = ?";
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idUnidade);
-                ResultSet rs = ps.executeQuery();
-                productList.clear();
-                while (rs.next()) productList.add(new GenericModel(rs.getInt(1), rs.getString(2)));
-                binding.spProcedimento.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, productList));
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) { e.printStackTrace(); }
+        String unitName = "";
+        for (GenericModel u : unitList) {
+            if (u.getId() == idUnidade) {
+                unitName = u.getName();
+                break;
+            }
         }
+
+        productList.clear();
+
+        if ("Plano Piloto".equalsIgnoreCase(unitName)) {
+            productList.add(new GenericModel(1, "corte feminino"));
+            productList.add(new GenericModel(2, "corte masculino"));
+            productList.add(new GenericModel(3, "escova"));
+            productList.add(new GenericModel(4, "chapinha"));
+            productList.add(new GenericModel(5, "babyliss"));
+            productList.add(new GenericModel(6, "coloração"));
+            productList.add(new GenericModel(7, "nutrição capilar"));
+            productList.add(new GenericModel(8, "reconstrução capilar"));
+            productList.add(new GenericModel(9, "design de barba"));
+        } else {
+            productList.add(new GenericModel(1, "design de barba"));
+            productList.add(new GenericModel(2, "corte masculino"));
+            productList.add(new GenericModel(3, "depilação"));
+            productList.add(new GenericModel(4, "design de sobrancelhas"));
+            productList.add(new GenericModel(5, "extensão de cílios"));
+            productList.add(new GenericModel(6, "micropigmentação"));
+            productList.add(new GenericModel(7, "maquiagem"));
+            productList.add(new GenericModel(8, "drenagem linfática"));
+            productList.add(new GenericModel(9, "massagem modeladora"));
+            productList.add(new GenericModel(10, "manicure"));
+            productList.add(new GenericModel(11, "pedicure"));
+            productList.add(new GenericModel(12, "alongamento de unhas"));
+            productList.add(new GenericModel(13, "spa dos pés"));
+        }
+
+        ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, productList);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.spProcedimento.setAdapter(adapter);
     }
 
     private void carregarDiasDisponiveis() {

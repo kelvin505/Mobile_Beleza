@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -86,8 +87,57 @@ public class DashboardFragment extends Fragment {
     }
 
     private void carregarDadosDashboard() {
+        carregarUnidadesDashboard();
         carregarAgendamentos();
         carregarServicos();
+    }
+
+    private String selectedUnitName = "";
+
+    private void carregarUnidadesDashboard() {
+        List<String> unitNames = new ArrayList<>();
+        Connection conexao = ConexaoMySQL.conectar();
+        if (conexao != null) {
+            try {
+                PreparedStatement ps = conexao.prepareStatement("SELECT nome_unidade FROM unidade WHERE situacao = 'A'");
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    unitNames.add(rs.getString("nome_unidade"));
+                }
+                rs.close();
+                ps.close();
+                ConexaoMySQL.fecharConexao(conexao);
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        if (unitNames.isEmpty()) {
+            unitNames.add("Ceilândia");
+            unitNames.add("Gama");
+            unitNames.add("Plano Piloto");
+            unitNames.add("Recanto das Emas");
+            unitNames.add("Santa Maria");
+            unitNames.add("São Sebastião");
+            unitNames.add("Sobradinho");
+            unitNames.add("Taguatinga");
+        }
+
+        if (selectedUnitName.isEmpty() && !unitNames.isEmpty()) {
+            selectedUnitName = unitNames.get(0);
+        }
+
+        if (binding != null && binding.actvUnit != null) {
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, unitNames);
+            binding.actvUnit.setAdapter(adapter);
+            binding.actvUnit.setText(selectedUnitName, false);
+            binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
+            binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
+                selectedUnitName = adapter.getItem(position);
+                binding.actvUnit.setText(selectedUnitName, false);
+                carregarServicos();
+            });
+        }
     }
 
     private void carregarAgendamentos() {
@@ -137,43 +187,94 @@ public class DashboardFragment extends Fragment {
 
     private void carregarServicos() {
         serviceList.clear();
+
+        List<String> allowedServices = new ArrayList<>();
+        if ("Plano Piloto".equalsIgnoreCase(selectedUnitName)) {
+            allowedServices.add("corte feminino");
+            allowedServices.add("corte masculino");
+            allowedServices.add("escova");
+            allowedServices.add("chapinha");
+            allowedServices.add("babyliss");
+            allowedServices.add("coloração");
+            allowedServices.add("nutrição capilar");
+            allowedServices.add("reconstrução capilar");
+            allowedServices.add("design de barba");
+        } else {
+            allowedServices.add("design de barba");
+            allowedServices.add("corte masculino");
+            allowedServices.add("depilação");
+            allowedServices.add("design de sobrancelhas");
+            allowedServices.add("extensão de cílios");
+            allowedServices.add("micropigmentação");
+            allowedServices.add("maquiagem");
+            allowedServices.add("drenagem linfática");
+            allowedServices.add("massagem modeladora");
+            allowedServices.add("manicure");
+            allowedServices.add("pedicure");
+            allowedServices.add("alongamento de unhas");
+            allowedServices.add("spa dos pés");
+        }
+
+        java.util.Map<String, String> descricoes = new java.util.HashMap<>();
+        descricoes.put("design de barba", "Design profissional de barba com acabamento impecável.");
+        descricoes.put("corte masculino", "Corte de cabelo masculino moderno e personalizado.");
+        descricoes.put("depilação", "Depilação corporal com técnicas seguras e eficientes.");
+        descricoes.put("design de sobrancelhas", "Design e modelagem de sobrancelhas para valorizar o rosto.");
+        descricoes.put("extensão de cílios", "Alongamento e extensão de cílios fio a fio.");
+        descricoes.put("micropigmentação", "Micropigmentação estética para sobrancelhas ou lábios.");
+        descricoes.put("maquiagem", "Maquiagem profissional para festas e eventos.");
+        descricoes.put("drenagem linfática", "Massagem de drenagem linfática para redução de retenção de líquidos.");
+        descricoes.put("massagem modeladora", "Massagem modeladora para redução de medidas e contorno corporal.");
+        descricoes.put("manicure", "Cuidados completos para as unhas das mãos.");
+        descricoes.put("pedicure", "Cuidados completos para as unhas dos pés.");
+        descricoes.put("alongamento de unhas", "Alongamento em gel, acrílico ou fibra de vidro.");
+        descricoes.put("spa dos pés", "Tratamento relaxante e esfoliação profunda para os pés.");
+        descricoes.put("corte feminino", "Corte de cabelo feminino com estilo e acabamento profissional.");
+        descricoes.put("escova", "Escova modeladora para todos os tipos de cabelo.");
+        descricoes.put("chapinha", "Alinhamento capilar com chapinha.");
+        descricoes.put("babyliss", "Modelagem de cachos com babyliss.");
+        descricoes.put("coloração", "Coloração e retoque de raiz com produtos de alta qualidade.");
+        descricoes.put("nutrição capilar", "Tratamento profundo de nutrição e reposição lipídica.");
+        descricoes.put("reconstrução capilar", "Tratamento intensivo de reconstrução para cabelos danificados.");
+
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
-            int offset = currentServicePage * 10;
-            String sql = "SELECT * FROM produto ORDER BY nome_produto ASC LIMIT 11 OFFSET ?";
             try {
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, offset);
-                ResultSet rs = ps.executeQuery();
-
-                while (rs.next()) {
-                    serviceList.add(new DashboardServico(
-                            rs.getInt("id_produto"),
-                            rs.getString("nome_produto"),
-                            rs.getString("descricao")
-                    ));
+                for (int i = 0; i < allowedServices.size(); i++) {
+                    String sName = allowedServices.get(i);
+                    PreparedStatement ps = conexao.prepareStatement("SELECT * FROM produto WHERE LOWER(nome_produto) = LOWER(?)");
+                    ps.setString(1, sName);
+                    ResultSet rs = ps.executeQuery();
+                    if (rs.next()) {
+                        serviceList.add(new DashboardServico(
+                                rs.getInt("id_produto"),
+                                rs.getString("nome_produto"),
+                                rs.getString("descricao") != null ? rs.getString("descricao") : descricoes.getOrDefault(sName, "")
+                        ));
+                    } else {
+                        serviceList.add(new DashboardServico(i + 1, sName, descricoes.getOrDefault(sName, "")));
+                    }
+                    rs.close();
+                    ps.close();
                 }
-
-                boolean hasNextPage = serviceList.size() > 10;
-                if (hasNextPage) {
-                    serviceList.remove(10);
-                }
-
-                serviceAdapter.notifyDataSetChanged();
-
-                binding.btnPrevServices.setEnabled(currentServicePage > 0);
-                binding.btnNextServices.setEnabled(hasNextPage);
-
-                binding.btnPrevServices.setAlpha(currentServicePage > 0 ? 1.0f : 0.3f);
-                binding.btnNextServices.setAlpha(hasNextPage ? 1.0f : 0.3f);
-
-                rs.close();
-                ps.close();
                 ConexaoMySQL.fecharConexao(conexao);
             } catch (SQLException e) {
-                // Silenciosamente falha ou loga
+                e.printStackTrace();
             }
         }
+
+        if (serviceList.isEmpty()) {
+            int id = 1;
+            for (String sName : allowedServices) {
+                serviceList.add(new DashboardServico(id++, sName, descricoes.getOrDefault(sName, "")));
+            }
+        }
+
+        serviceAdapter.notifyDataSetChanged();
+        binding.btnPrevServices.setEnabled(false);
+        binding.btnNextServices.setEnabled(false);
+        binding.btnPrevServices.setAlpha(0.3f);
+        binding.btnNextServices.setAlpha(0.3f);
     }
 
     @Override
