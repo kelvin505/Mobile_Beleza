@@ -51,6 +51,12 @@ public class HistoricoAgendamentosFragment extends Fragment {
         carregarHistorico();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        carregarHistorico();
+    }
+
     private void carregarHistorico() {
         agendamentos.clear();
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);

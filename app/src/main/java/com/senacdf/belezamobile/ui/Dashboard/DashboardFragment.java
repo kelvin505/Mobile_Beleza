@@ -99,7 +99,7 @@ public class DashboardFragment extends Fragment {
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             try {
-                PreparedStatement ps = conexao.prepareStatement("SELECT nome_unidade FROM unidade WHERE situacao = 'A'");
+                PreparedStatement ps = conexao.prepareStatement("SELECT nome_unidade FROM unidade WHERE situacao = 'A' ORDER BY nome_unidade ASC");
                 ResultSet rs = ps.executeQuery();
                 while (rs.next()) {
                     unitNames.add(rs.getString("nome_unidade"));
@@ -188,33 +188,6 @@ public class DashboardFragment extends Fragment {
     private void carregarServicos() {
         serviceList.clear();
 
-        List<String> allowedServices = new ArrayList<>();
-        if ("Plano Piloto".equalsIgnoreCase(selectedUnitName)) {
-            allowedServices.add("corte feminino");
-            allowedServices.add("corte masculino");
-            allowedServices.add("escova");
-            allowedServices.add("chapinha");
-            allowedServices.add("babyliss");
-            allowedServices.add("coloração");
-            allowedServices.add("nutrição capilar");
-            allowedServices.add("reconstrução capilar");
-            allowedServices.add("design de barba");
-        } else {
-            allowedServices.add("design de barba");
-            allowedServices.add("corte masculino");
-            allowedServices.add("depilação");
-            allowedServices.add("design de sobrancelhas");
-            allowedServices.add("extensão de cílios");
-            allowedServices.add("micropigmentação");
-            allowedServices.add("maquiagem");
-            allowedServices.add("drenagem linfática");
-            allowedServices.add("massagem modeladora");
-            allowedServices.add("manicure");
-            allowedServices.add("pedicure");
-            allowedServices.add("alongamento de unhas");
-            allowedServices.add("spa dos pés");
-        }
-
         java.util.Map<String, String> descricoes = new java.util.HashMap<>();
         descricoes.put("design de barba", "Design profissional de barba com acabamento impecável.");
         descricoes.put("corte masculino", "Corte de cabelo masculino moderno e personalizado.");
@@ -240,33 +213,31 @@ public class DashboardFragment extends Fragment {
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             try {
-                for (int i = 0; i < allowedServices.size(); i++) {
-                    String sName = allowedServices.get(i);
-                    PreparedStatement ps = conexao.prepareStatement("SELECT * FROM produto WHERE LOWER(nome_produto) = LOWER(?)");
-                    ps.setString(1, sName);
-                    ResultSet rs = ps.executeQuery();
-                    if (rs.next()) {
-                        serviceList.add(new DashboardServico(
-                                rs.getInt("id_produto"),
-                                rs.getString("nome_produto"),
-                                rs.getString("descricao") != null ? rs.getString("descricao") : descricoes.getOrDefault(sName, "")
-                        ));
-                    } else {
-                        serviceList.add(new DashboardServico(i + 1, sName, descricoes.getOrDefault(sName, "")));
+                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao FROM produto p " +
+                             "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
+                             "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
+                             "WHERE LOWER(u.nome_unidade) = LOWER(?) AND u.situacao = 'A' ORDER BY p.nome_produto ASC";
+                PreparedStatement ps = conexao.prepareStatement(sql);
+                ps.setString(1, selectedUnitName);
+                ResultSet rs = ps.executeQuery();
+
+                while (rs.next()) {
+                    String pNome = rs.getString("nome_produto");
+                    String pDesc = rs.getString("descricao");
+                    if (pDesc == null || pDesc.trim().isEmpty()) {
+                        pDesc = descricoes.getOrDefault(pNome.toLowerCase(), "");
                     }
-                    rs.close();
-                    ps.close();
+                    serviceList.add(new DashboardServico(
+                            rs.getInt("id_produto"),
+                            pNome,
+                            pDesc
+                    ));
                 }
+                rs.close();
+                ps.close();
                 ConexaoMySQL.fecharConexao(conexao);
             } catch (SQLException e) {
                 e.printStackTrace();
-            }
-        }
-
-        if (serviceList.isEmpty()) {
-            int id = 1;
-            for (String sName : allowedServices) {
-                serviceList.add(new DashboardServico(id++, sName, descricoes.getOrDefault(sName, "")));
             }
         }
 

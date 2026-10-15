@@ -117,7 +117,7 @@ public class AgendamentoActivity extends AppCompatActivity {
         unitList.clear();
         if (conexao != null) {
             try {
-                PreparedStatement psU = conexao.prepareStatement("SELECT id_unidade, nome_unidade FROM unidade WHERE situacao = 'A'");
+                PreparedStatement psU = conexao.prepareStatement("SELECT id_unidade, nome_unidade FROM unidade WHERE situacao = 'A' ORDER BY nome_unidade ASC");
                 ResultSet rsU = psU.executeQuery();
                 while (rsU.next()) unitList.add(new GenericModel(rsU.getInt(1), rsU.getString(2)));
                 rsU.close(); psU.close();
@@ -141,40 +141,22 @@ public class AgendamentoActivity extends AppCompatActivity {
     }
 
     private void carregarServicosPorUnidade(int idUnidade) {
-        String unitName = "";
-        for (GenericModel u : unitList) {
-            if (u.getId() == idUnidade) {
-                unitName = u.getName();
-                break;
-            }
-        }
-
         productList.clear();
-
-        if ("Plano Piloto".equalsIgnoreCase(unitName)) {
-            productList.add(new GenericModel(1, "corte feminino"));
-            productList.add(new GenericModel(2, "corte masculino"));
-            productList.add(new GenericModel(3, "escova"));
-            productList.add(new GenericModel(4, "chapinha"));
-            productList.add(new GenericModel(5, "babyliss"));
-            productList.add(new GenericModel(6, "coloração"));
-            productList.add(new GenericModel(7, "nutrição capilar"));
-            productList.add(new GenericModel(8, "reconstrução capilar"));
-            productList.add(new GenericModel(9, "design de barba"));
-        } else {
-            productList.add(new GenericModel(1, "design de barba"));
-            productList.add(new GenericModel(2, "corte masculino"));
-            productList.add(new GenericModel(3, "depilação"));
-            productList.add(new GenericModel(4, "design de sobrancelhas"));
-            productList.add(new GenericModel(5, "extensão de cílios"));
-            productList.add(new GenericModel(6, "micropigmentação"));
-            productList.add(new GenericModel(7, "maquiagem"));
-            productList.add(new GenericModel(8, "drenagem linfática"));
-            productList.add(new GenericModel(9, "massagem modeladora"));
-            productList.add(new GenericModel(10, "manicure"));
-            productList.add(new GenericModel(11, "pedicure"));
-            productList.add(new GenericModel(12, "alongamento de unhas"));
-            productList.add(new GenericModel(13, "spa dos pés"));
+        Connection conexao = ConexaoMySQL.conectar();
+        if (conexao != null) {
+            try {
+                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto FROM produto p " +
+                             "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
+                             "WHERE pu.id_unidade = ? ORDER BY p.nome_produto ASC";
+                PreparedStatement ps = conexao.prepareStatement(sql);
+                ps.setInt(1, idUnidade);
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    productList.add(new GenericModel(rs.getInt("id_produto"), rs.getString("nome_produto")));
+                }
+                rs.close(); ps.close();
+                ConexaoMySQL.fecharConexao(conexao);
+            } catch (SQLException e) { e.printStackTrace(); }
         }
 
         ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, productList);
