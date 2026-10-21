@@ -1,7 +1,6 @@
-# Tarefas de Implementação
+# Tarefas de Implementação - Passagem de Unidade e Procedimento
 
-- [x] Adicionar string `hint_confirm_password` em `strings.xml`
-- [x] Atualizar `activity_cadastro.xml` (adicionar maxLength 11 no telefone e campo Confirmar Senha)
-- [x] Atualizar `Cadastro.java` com as validações solicitadas (todos os campos preenchidos, @gmail.com no email, telefone com 11 caracteres, senha forte, confirmação de senha)
-- [x] Compilar e verificar o projeto com `gradle_build`
+- [x] Atualizar `DashboardFragment.java` para passar unidade e produto selecionados no Intent e exibir a unidade nos cards de serviços
+- [x] Atualizar `AgendamentoActivity.java` para ler os extras do Intent e pré-selecionar a unidade e o procedimento nos Spinners
+- [x] Compilar e testar o projeto com `gradle_build`
 - [x] Criar o artefato `walkthrough.artifact.md`

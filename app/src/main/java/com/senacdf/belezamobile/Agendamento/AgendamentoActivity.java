@@ -138,6 +138,17 @@ public class AgendamentoActivity extends AppCompatActivity {
         ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, unitList);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spUnidade.setAdapter(adapter);
+
+        String targetUnit = getIntent().getStringExtra("selected_unit_name");
+        if (targetUnit != null) {
+            for (int i = 0; i < unitList.size(); i++) {
+                if (unitList.get(i).getName().equalsIgnoreCase(targetUnit)) {
+                    binding.spUnidade.setSelection(i);
+                    break;
+                }
+            }
+            getIntent().removeExtra("selected_unit_name");
+        }
     }
 
     private void carregarServicosPorUnidade(int idUnidade) {
@@ -162,6 +173,20 @@ public class AgendamentoActivity extends AppCompatActivity {
         ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, productList);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spProcedimento.setAdapter(adapter);
+
+        int targetProductId = getIntent().getIntExtra("selected_product_id", -1);
+        String targetProductName = getIntent().getStringExtra("selected_product_name");
+        if (targetProductId != -1 || targetProductName != null) {
+            for (int i = 0; i < productList.size(); i++) {
+                GenericModel p = productList.get(i);
+                if (p.getId() == targetProductId || (targetProductName != null && p.getName().equalsIgnoreCase(targetProductName))) {
+                    binding.spProcedimento.setSelection(i);
+                    break;
+                }
+            }
+            getIntent().removeExtra("selected_product_id");
+            getIntent().removeExtra("selected_product_name");
+        }
     }
 
     private void carregarDiasDisponiveis() {

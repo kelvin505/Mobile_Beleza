@@ -340,10 +340,14 @@ public class DashboardFragment extends Fragment {
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             DashboardServico item = list.get(position);
             holder.binding.tvServiceName.setText(item.nome);
-            holder.binding.tvServiceInfo.setText(item.descricao);
+            String infoText = selectedUnitName + (!item.descricao.isEmpty() ? " - " + item.descricao : "");
+            holder.binding.tvServiceInfo.setText(infoText);
 
             holder.itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(requireContext(), AgendamentoActivity.class);
+                intent.putExtra("selected_unit_name", selectedUnitName);
+                intent.putExtra("selected_product_id", item.id);
+                intent.putExtra("selected_product_name", item.nome);
                 startActivity(intent);
             });
         }
