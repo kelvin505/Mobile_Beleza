@@ -50,6 +50,11 @@ public class Login extends AppCompatActivity {
             startActivity(intent);
         });
 
+        binding.tvForgotPassword.setOnClickListener(v -> {
+            Intent intent = new Intent(Login.this, RecuperarSenhaEmailActivity.class);
+            startActivity(intent);
+        });
+
         // Preenchimento automático do e-mail (Lembrar último e-mail)
         SharedPreferences preferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
         String ultimoEmail = preferences.getString("last_email", "");

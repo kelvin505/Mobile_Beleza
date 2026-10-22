@@ -32,6 +32,21 @@
             android:theme="@style/Theme.SenacBeleza.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".Login.RecuperarSenhaEmailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SenacBeleza.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".Login.RecuperarSenhaCodigoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SenacBeleza.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".Login.RecuperarSenhaNovaActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SenacBeleza.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".Agendamento.AgendamentoActivity"
             android:exported="false"
             android:label="Agendar Serviço"

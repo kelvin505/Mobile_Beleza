@@ -30,6 +30,8 @@ android {
         buildConfigField("String", "DB_URL", "\"${dotenv.getProperty("URL") ?: ""}\"")
         buildConfigField("String", "DB_USUARIO", "\"${dotenv.getProperty("USUARIO") ?: ""}\"")
         buildConfigField("String", "DB_SENHA", "\"${dotenv.getProperty("SENHA") ?: ""}\"")
+        buildConfigField("String", "GMAIL_USER", "\"${dotenv.getProperty("GMAIL_USER") ?: ""}\"")
+        buildConfigField("String", "GMAIL_APP_PASSWORD", "\"${dotenv.getProperty("GMAIL_APP_PASSWORD") ?: ""}\"")
     }
 
     buildTypes {
@@ -46,6 +48,12 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+    packaging {
+        resources.excludes.add("META-INF/NOTICE.md")
+        resources.excludes.add("META-INF/LICENSE.md")
+        resources.excludes.add("META-INF/LICENSE.txt")
+        resources.excludes.add("META-INF/NOTICE.txt")
     }
 }
 
@@ -65,4 +73,6 @@ dependencies {
     implementation ("mysql:mysql-connector-java:5.1.49")
     implementation ("org.mindrot:jbcrypt:0.4")
     implementation ("com.github.prolificinteractive:material-calendarview:1.4.3")
+    implementation("com.sun.mail:android-mail:1.6.7")
+    implementation("com.sun.mail:android-activation:1.6.7")
 }

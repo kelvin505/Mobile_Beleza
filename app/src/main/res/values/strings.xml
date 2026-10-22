@@ -30,6 +30,7 @@
     <string name="hint_password">Senha</string>
     <string name="btn_login">Acessar Conta</string>
     <string name="text_no_account">Não tem uma conta? Cadastre-se aqui</string>
+    <string name="text_forgot_password">Esqueceu sua senha?</string>
     <string name="desc_logo_senac">Logo Senac</string>
 
     <!-- Cadastro Strings -->
@@ -40,6 +41,18 @@
     <string name="btn_register">Finalizar Cadastro</string>
     <string name="text_already_have_account">Já tem uma conta? Faça Login</string>
     <string name="hello_blank_fragment">Bem-vindo ao Salão Senac</string>
+
+    <!-- Recovery Strings -->
+    <string name="title_recovery">Recuperar Senha</string>
+    <string name="subtitle_recovery_email">Digite seu e-mail cadastrado para receber o código de verificação.</string>
+    <string name="subtitle_recovery_code">Digite o código enviado para o seu e-mail.</string>
+    <string name="subtitle_recovery_new">Defina sua nova senha de acesso.</string>
+    <string name="hint_code">Código de Verificação</string>
+    <string name="hint_confirm_new_password">Confirmar Nova Senha</string>
+    <string name="btn_send_code">Enviar Código</string>
+    <string name="btn_verify_code">Verificar Código</string>
+    <string name="btn_reset_password">Redefinir Senha</string>
+    <string name="text_back_to_login">Voltar para o Login</string>
 
     <!-- Dashboard Strings -->
     <string name="welcome_message">Olá, Bem-vindo!</string>

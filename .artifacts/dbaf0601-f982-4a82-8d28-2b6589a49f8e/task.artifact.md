@@ -1,6 +1,7 @@
-# Tarefas de Implementação - Passagem de Unidade e Procedimento
+# Tarefas de Implementação - Lógica Completa de Recuperação
 
-- [x] Atualizar `DashboardFragment.java` para passar unidade e produto selecionados no Intent e exibir a unidade nos cards de serviços
-- [x] Atualizar `AgendamentoActivity.java` para ler os extras do Intent e pré-selecionar a unidade e o procedimento nos Spinners
+- [x] Atualizar `RecuperarSenhaEmailActivity.java` para garantir passagem de email e código no Intent
+- [x] Atualizar `RecuperarSenhaCodigoActivity.java` com a validação do código de verificação
+- [x] Atualizar `RecuperarSenhaNovaActivity.java` com a validação de senha forte e atualização no MySQL com BCrypt
 - [x] Compilar e testar o projeto com `gradle_build`
 - [x] Criar o artefato `walkthrough.artifact.md`
