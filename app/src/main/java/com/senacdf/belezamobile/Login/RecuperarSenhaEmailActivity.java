@@ -57,6 +57,7 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
         }
 
         binding.btnSendCode.setEnabled(false);
+        binding.progressBarRecovery.setVisibility(android.view.View.VISIBLE);
 
         Executors.newSingleThreadExecutor().execute(() -> {
             Connection conexao = null;
@@ -75,6 +76,7 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                             EmailSender.enviarCodigo(email, codigo);
                             runOnUiThread(() -> {
                                 binding.btnSendCode.setEnabled(true);
+                                binding.progressBarRecovery.setVisibility(android.view.View.GONE);
                                 Toast.makeText(RecuperarSenhaEmailActivity.this, "Código enviado para o seu e-mail com sucesso!", Toast.LENGTH_LONG).show();
                                 
                                 Intent intent = new Intent(RecuperarSenhaEmailActivity.this, RecuperarSenhaCodigoActivity.class);
@@ -86,6 +88,7 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                             android.util.Log.e("EmailSender", "Erro ao enviar e-mail", mailEx);
                             runOnUiThread(() -> {
                                 binding.btnSendCode.setEnabled(true);
+                                binding.progressBarRecovery.setVisibility(android.view.View.GONE);
                                 Toast.makeText(RecuperarSenhaEmailActivity.this, "Erro SMTP: " + mailEx.getMessage() + " | Código: " + codigo, Toast.LENGTH_LONG).show();
                                 
                                 Intent intent = new Intent(RecuperarSenhaEmailActivity.this, RecuperarSenhaCodigoActivity.class);
@@ -97,6 +100,7 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                     } else {
                         runOnUiThread(() -> {
                             binding.btnSendCode.setEnabled(true);
+                            binding.progressBarRecovery.setVisibility(android.view.View.GONE);
                             Toast.makeText(RecuperarSenhaEmailActivity.this, "E-mail não cadastrado no sistema", Toast.LENGTH_SHORT).show();
                         });
                     }
@@ -106,12 +110,14 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                 } else {
                     runOnUiThread(() -> {
                         binding.btnSendCode.setEnabled(true);
+                        binding.progressBarRecovery.setVisibility(android.view.View.GONE);
                         Toast.makeText(RecuperarSenhaEmailActivity.this, "Erro ao conectar ao servidor", Toast.LENGTH_SHORT).show();
                     });
                 }
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     binding.btnSendCode.setEnabled(true);
+                    binding.progressBarRecovery.setVisibility(android.view.View.GONE);
                     Toast.makeText(RecuperarSenhaEmailActivity.this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
             } finally {

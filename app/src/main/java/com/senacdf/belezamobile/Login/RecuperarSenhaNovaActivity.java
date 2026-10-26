@@ -1,5 +1,6 @@
 package com.senacdf.belezamobile.Login;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -85,7 +86,10 @@ public class RecuperarSenhaNovaActivity extends AppCompatActivity {
                     runOnUiThread(() -> {
                         if (affected > 0) {
                             Toast.makeText(RecuperarSenhaNovaActivity.this, "Senha redefinida com sucesso!", Toast.LENGTH_LONG).show();
-                            finishAffinity(); // Fecha todas as telas de recuperação e retorna ao login
+                            Intent intent = new Intent(RecuperarSenhaNovaActivity.this, Login.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                            finish();
                         } else {
                             Toast.makeText(RecuperarSenhaNovaActivity.this, "Erro ao atualizar a senha", Toast.LENGTH_SHORT).show();
                             binding.btnResetPassword.setEnabled(true);
