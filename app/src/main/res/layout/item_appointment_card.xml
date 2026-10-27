@@ -15,14 +15,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:gravity="start"
         android:padding="16dp">
 
         <!-- Data e Hora em Destaque -->
         <TextView
             android:id="@+id/tvCardDateTime"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="15 Set - 14:30"
+            android:textAlignment="center"
             android:textColor="@color/senac_laranja"
             android:textSize="20sp"
             android:textStyle="bold" />

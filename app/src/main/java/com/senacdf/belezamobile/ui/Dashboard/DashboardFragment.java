@@ -155,9 +155,8 @@ public class DashboardFragment extends Fragment {
                          "JOIN produto_unidade pu ON h.id_produto_unidade = pu.id_produto_unidade " +
                          "JOIN produto p ON pu.id_produto = p.id_produto " +
                          "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
-                         "WHERE a.id_usuario = ? AND h.data_disponibilidade >= CURDATE() " +
-                         "AND a.situacao IN ('Pendente', 'Confirmado', 'Agendado') " +
-                         "ORDER BY h.data_disponibilidade ASC, h.hora_inicio ASC LIMIT 1";
+                         "WHERE a.id_usuario = ? " +
+                         "ORDER BY h.data_disponibilidade DESC, h.hora_inicio DESC LIMIT 1";
             try {
                 PreparedStatement ps = conexao.prepareStatement(sql);
                 ps.setInt(1, idUsuario);
