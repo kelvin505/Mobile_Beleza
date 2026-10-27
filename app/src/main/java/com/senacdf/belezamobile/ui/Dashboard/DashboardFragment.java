@@ -155,8 +155,9 @@ public class DashboardFragment extends Fragment {
                          "JOIN produto_unidade pu ON h.id_produto_unidade = pu.id_produto_unidade " +
                          "JOIN produto p ON pu.id_produto = p.id_produto " +
                          "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
-                         "WHERE a.id_usuario = ? AND h.data_disponibilidade >= CURDATE() AND a.situacao = 'Pendente' " +
-                         "ORDER BY h.data_disponibilidade ASC, h.hora_inicio ASC";
+                         "WHERE a.id_usuario = ? AND h.data_disponibilidade >= CURDATE() " +
+                         "AND a.situacao IN ('Pendente', 'Confirmado', 'Agendado') " +
+                         "ORDER BY h.data_disponibilidade ASC, h.hora_inicio ASC LIMIT 1";
             try {
                 PreparedStatement ps = conexao.prepareStatement(sql);
                 ps.setInt(1, idUsuario);
@@ -173,14 +174,16 @@ public class DashboardFragment extends Fragment {
                     ));
                 }
 
-                appointmentAdapter.notifyDataSetChanged();
-                binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
+                requireActivity().runOnUiThread(() -> {
+                    appointmentAdapter.notifyDataSetChanged();
+                    binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
+                });
 
                 rs.close();
                 ps.close();
                 ConexaoMySQL.fecharConexao(conexao);
             } catch (SQLException e) {
-                // Silenciosamente falha ou loga
+                android.util.Log.e("DashboardFragment", "Erro ao carregar agendamentos", e);
             }
         }
     }
@@ -266,9 +269,20 @@ public class DashboardFragment extends Fragment {
             this.idAgendamento = idAgendamento;
             this.servicoNome = servicoNome;
             this.unidadeNome = unidadeNome;
-            this.data = data;
+            this.data = formatarData(data);
             this.horario = (horario != null && horario.length() >= 5) ? horario.substring(0, 5) : horario;
             this.status = status;
+        }
+
+        private String formatarData(String dataIso) {
+            if (dataIso == null || dataIso.length() < 10) return dataIso;
+            try {
+                String[] partes = dataIso.split("-");
+                if (partes.length == 3) {
+                    return partes[2] + "/" + partes[1] + "/" + partes[0];
+                }
+            } catch (Exception e) {}
+            return dataIso;
         }
     }
 
