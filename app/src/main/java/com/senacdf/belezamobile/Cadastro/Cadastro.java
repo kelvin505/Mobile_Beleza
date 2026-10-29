@@ -41,6 +41,43 @@ public class Cadastro extends AppCompatActivity {
         binding.btnRegister.setOnClickListener(v -> cadastrarUsuario());
 
         binding.tvBackToLogin.setOnClickListener(v -> finish());
+
+        binding.etPhone.addTextChangedListener(new android.text.TextWatcher() {
+            boolean isUpdating = false;
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (isUpdating) return;
+
+                String str = s.toString().replaceAll("[^0-9]", "");
+                if (str.length() > 11) {
+                    str = str.substring(0, 11);
+                }
+
+                String formatted = "";
+                if (str.length() > 0) {
+                    if (str.length() <= 2) {
+                        formatted = "(" + str;
+                    } else if (str.length() <= 3) {
+                        formatted = "(" + str.substring(0, 2) + ") " + str.substring(2);
+                    } else if (str.length() <= 7) {
+                        formatted = "(" + str.substring(0, 2) + ") " + str.substring(2, 3) + " " + str.substring(3);
+                    } else {
+                        formatted = "(" + str.substring(0, 2) + ") " + str.substring(2, 3) + " " + str.substring(3, 7) + "-" + str.substring(7);
+                    }
+                }
+
+                isUpdating = true;
+                s.replace(0, s.length(), formatted);
+                isUpdating = false;
+            }
+        });
     }
 
     private void cadastrarUsuario() {
@@ -64,8 +101,9 @@ public class Cadastro extends AppCompatActivity {
             return;
         }
 
-        if (telefone.length() != 11) {
-            Toast.makeText(this, "O telefone deve ter exatamente 11 caracteres", Toast.LENGTH_SHORT).show();
+        String telefoneLimpo = telefone.replaceAll("[^0-9]", "");
+        if (telefoneLimpo.length() != 11) {
+            Toast.makeText(this, "O telefone deve ter 11 dígitos no formato (XX) 9 XXXX-XXXX", Toast.LENGTH_SHORT).show();
             return;
         }
 
