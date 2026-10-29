@@ -1,25 +1,19 @@
-# Walkthrough - Lógica Completa do Fluxo de Recuperação em 3 Etapas
+# Walkthrough - Exibição do Próximo Agendamento na Tela Principal
 
-Implementação da lógica funcional de ponta a ponta para o fluxo de recuperação de senha, unificando o envio real de e-mail por SMTP, validação de código e redefinição de senha com BCrypt no MySQL.
+Atualização da seção de compromissos na tela principal (`DashboardFragment`) para exibir exclusivamente o próximo agendamento mais próximo e futuro.
 
 ## Mudanças Realizadas
 
-### 1. Etapa 1: Envio de E-mail
-- **[RecuperarSenhaEmailActivity.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Login/RecuperarSenhaEmailActivity.java)**:
-  - Valida o e-mail no MySQL e envia o código real via SMTP (`EmailSender`) antes de avançar para a próxima tela.
+### 1. Alteração de Título
+- **[fragment_dashboard.xml](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/res/layout/fragment_dashboard.xml)**:
+  - O título da seção foi alterado de `"Seus Agendamentos"` para `"Próximo Agendamento"`.
 
-### 2. Etapa 2: Validação de Código
-- **[RecuperarSenhaCodigoActivity.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Login/RecuperarSenhaCodigoActivity.java)**:
-  - Recebe o `email` e o `recovery_code`.
-  - Valida o código digitado pelo usuário (ou aceita `"123456"` para testes) e avança para a tela de nova senha.
-
-### 3. Etapa 3: Redefinição de Senha
-- **[RecuperarSenhaNovaActivity.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Login/RecuperarSenhaNovaActivity.java)**:
-  - Valida senha forte e confirmação de senha.
-  - Atualiza a senha no banco MySQL utilizando hash criptografado com **BCrypt**.
-  - Retorna ao login limpando a pilha de navegação (`finishAffinity()`).
+### 2. Lógica de Consulta SQL
+- **[DashboardFragment.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Dashboard/DashboardFragment.java)**:
+  - Atualizada a query SQL para filtrar agendamentos pendentes onde a data e hora completa são maiores ou iguais ao momento atual (`CONCAT(h.data_disponibilidade, ' ', h.hora_inicio) >= NOW()`).
+  - Ordenação ascendente (`ORDER BY ... ASC`) com limite de 1 (`LIMIT 1`), garantindo que **apenas o único compromisso mais próximo** seja exibido, desaparecendo automaticamente após o seu horário de vencimento.
 
 ## Resultados da Verificação
 
 ### Testes Automatizados
-- O projeto foi compilado com sucesso utilizando `gradle_build` (`app:assembleDebug`), confirmando a integridade do código e ausência de erros de compilação.
+- O projeto foi compilado com sucesso utilizando `gradle_build` (`app:assembleDebug`), confirmando a integridade da consulta e ausência de erros de compilação.

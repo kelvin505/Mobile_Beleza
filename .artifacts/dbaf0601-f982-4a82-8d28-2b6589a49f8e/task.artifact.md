@@ -1,7 +1,6 @@
-# Tarefas de Implementação - Lógica Completa de Recuperação
+# Tarefas de Implementação - Exibição do Próximo Agendamento
 
-- [x] Atualizar `RecuperarSenhaEmailActivity.java` para garantir passagem de email e código no Intent
-- [x] Atualizar `RecuperarSenhaCodigoActivity.java` com a validação do código de verificação
-- [x] Atualizar `RecuperarSenhaNovaActivity.java` com a validação de senha forte e atualização no MySQL com BCrypt
+- [x] Atualizar o título em `fragment_dashboard.xml` para "Próximo Agendamento"
+- [x] Atualizar a query SQL em `DashboardFragment.java` para retornar apenas o compromisso mais próximo futuro (`LIMIT 1` e comparação com `NOW()`)
 - [x] Compilar e testar o projeto com `gradle_build`
 - [x] Criar o artefato `walkthrough.artifact.md`
