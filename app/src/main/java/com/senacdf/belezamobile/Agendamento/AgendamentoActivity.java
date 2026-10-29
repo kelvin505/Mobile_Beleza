@@ -46,6 +46,7 @@ public class AgendamentoActivity extends AppCompatActivity {
     private List<GenericModel> unitList = new ArrayList<>();
     private List<Disponibilidade> slotList = new ArrayList<>();
     private HashSet<CalendarDay> diasDisponiveis = new HashSet<>();
+    private String dataSelecionadaSql = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,9 +74,12 @@ public class AgendamentoActivity extends AppCompatActivity {
         });
 
         Calendar calendar = Calendar.getInstance();
-        String dataHoje = String.format(Locale.getDefault(), "%04d-%02d-%02d", 
-                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH));
-        binding.etDate.setText(dataHoje);
+        int ano = calendar.get(Calendar.YEAR);
+        int mes = calendar.get(Calendar.MONTH) + 1;
+        int dia = calendar.get(Calendar.DAY_OF_MONTH);
+        dataSelecionadaSql = String.format(Locale.getDefault(), "%04d-%02d-%02d", ano, mes, dia);
+        String dataHojeExibicao = String.format(Locale.getDefault(), "%02d/%02d/%04d", dia, mes, ano);
+        binding.etDate.setText(dataHojeExibicao);
 
         binding.tilDate.setEndIconOnClickListener(v -> mostrarCalendarioColorido());
         binding.etDate.setOnClickListener(v -> mostrarCalendarioColorido());
@@ -240,10 +244,12 @@ public class AgendamentoActivity extends AppCompatActivity {
 
         calendarView.setOnDateChangedListener((widget, date, selected) -> {
             if (diasDisponiveis.contains(date)) {
-                String selectedDate = String.format(Locale.getDefault(), "%04d-%02d-%02d", 
+                dataSelecionadaSql = String.format(Locale.getDefault(), "%04d-%02d-%02d", 
                         date.getYear(), date.getMonth() + 1, date.getDay());
-                binding.etDate.setText(selectedDate);
-                carregarHorariosDisponiveis(selectedDate);
+                String selectedDateExibicao = String.format(Locale.getDefault(), "%02d/%02d/%04d", 
+                        date.getDay(), date.getMonth() + 1, date.getYear());
+                binding.etDate.setText(selectedDateExibicao);
+                carregarHorariosDisponiveis(dataSelecionadaSql);
                 dialog.dismiss();
             } else {
                 Toast.makeText(this, "Não há disponibilidade para esta data", Toast.LENGTH_SHORT).show();
@@ -309,7 +315,7 @@ public class AgendamentoActivity extends AppCompatActivity {
         if (idUsuario == -1) return;
 
         int dispId = slotList.get(binding.spTimes.getSelectedItemPosition()).getId();
-        String data = binding.etDate.getText().toString().trim();
+        String data = dataSelecionadaSql;
         String time = slotList.get(binding.spTimes.getSelectedItemPosition()).getHoraInicio();
 
         Connection conexao = ConexaoMySQL.conectar();

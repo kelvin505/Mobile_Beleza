@@ -80,7 +80,7 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
                 if (rs.next()) {
                     binding.tvUnitNameDetail.setText(rs.getString("nome_unidade"));
                     binding.tvServiceNameDetail.setText(rs.getString("nome_produto"));
-                    binding.tvDateDetail.setText(rs.getString("data_disponibilidade"));
+                    binding.tvDateDetail.setText(formatarData(rs.getString("data_disponibilidade")));
                     
                     String hora = rs.getString("hora_inicio");
                     if (hora != null && hora.length() >= 5) {
@@ -110,6 +110,17 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
                 .setPositiveButton("Sim", (dialog, which) -> cancelarNoBanco())
                 .setNegativeButton("Não", null)
                 .show();
+    }
+
+    private String formatarData(String dataIso) {
+        if (dataIso == null || dataIso.length() < 10) return dataIso;
+        try {
+            String[] partes = dataIso.split("-");
+            if (partes.length == 3) {
+                return partes[2] + "/" + partes[1] + "/" + partes[0];
+            }
+        } catch (Exception ignored) {}
+        return dataIso;
     }
 
     private void cancelarNoBanco() {
