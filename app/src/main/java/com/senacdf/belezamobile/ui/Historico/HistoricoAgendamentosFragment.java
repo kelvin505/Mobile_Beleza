@@ -27,6 +27,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 public class HistoricoAgendamentosFragment extends Fragment {
 
@@ -57,48 +58,70 @@ public class HistoricoAgendamentosFragment extends Fragment {
         carregarHistorico();
     }
 
-    private void carregarHistorico() {
-        agendamentos.clear();
-        SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-        int idUsuario = preferences.getInt("id_usuario", -1);
-
-        if (idUsuario == -1) return;
-
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "SELECT a.id_agendamento, p.nome_produto, u.nome_unidade, d.data_disponibilidade, d.hora_inicio, a.situacao " +
-                         "FROM agendamento a " +
-                         "JOIN disponibilidade d ON a.id_disponibilidade = d.id_disponibilidade " +
-                         "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
-                         "JOIN produto p ON pu.id_produto = p.id_produto " +
-                         "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
-                         "WHERE a.id_usuario = ? " +
-                         "ORDER BY d.data_disponibilidade DESC, d.hora_inicio DESC";
-            try {
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idUsuario);
-                ResultSet rs = ps.executeQuery();
-
-                while (rs.next()) {
-                    agendamentos.add(new Agendamento(
-                            rs.getInt(1),
-                            rs.getString(2), // nome_produto
-                            rs.getString(3), // nome_unidade
-                            rs.getString(4), // data
-                            rs.getString(5), // hora
-                            rs.getString(6)  // situacao
-                    ));
-                }
-
-                adapter.notifyDataSetChanged();
-                binding.tvNoHistory.setVisibility(agendamentos.isEmpty() ? View.VISIBLE : View.GONE);
-
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(requireContext(), "Erro: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-            }
+    private void mostrarCarregamento(boolean carregando) {
+        if (binding != null && binding.progressBarHistory != null) {
+            binding.progressBarHistory.setVisibility(carregando ? View.VISIBLE : View.GONE);
         }
+    }
+
+    private void carregarHistorico() {
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            agendamentos.clear();
+            if (!isAdded() || getActivity() == null) return;
+
+            SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+            int idUsuario = preferences.getInt("id_usuario", -1);
+
+            if (idUsuario != -1) {
+                Connection conexao = ConexaoMySQL.conectar();
+                if (conexao != null) {
+                    String sql = "SELECT a.id_agendamento, p.nome_produto, u.nome_unidade, d.data_disponibilidade, d.hora_inicio, a.situacao " +
+                                 "FROM agendamento a " +
+                                 "JOIN disponibilidade d ON a.id_disponibilidade = d.id_disponibilidade " +
+                                 "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
+                                 "JOIN produto p ON pu.id_produto = p.id_produto " +
+                                 "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
+                                 "WHERE a.id_usuario = ? " +
+                                 "ORDER BY d.data_disponibilidade DESC, d.hora_inicio DESC";
+                    try {
+                        PreparedStatement ps = conexao.prepareStatement(sql);
+                        ps.setInt(1, idUsuario);
+                        ResultSet rs = ps.executeQuery();
+
+                        while (rs.next()) {
+                            agendamentos.add(new Agendamento(
+                                    rs.getInt(1),
+                                    rs.getString(2), // nome_produto
+                                    rs.getString(3), // nome_unidade
+                                    rs.getString(4), // data
+                                    rs.getString(5), // hora
+                                    rs.getString(6)  // situacao
+                            ));
+                        }
+
+                        rs.close(); ps.close();
+                        ConexaoMySQL.fecharConexao(conexao);
+                    } catch (SQLException e) {
+                        if (isAdded() && getActivity() != null) {
+                            requireActivity().runOnUiThread(() ->
+                                Toast.makeText(requireContext(), "Erro: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                            );
+                        }
+                    }
+                }
+            }
+
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> {
+                    if (binding != null) {
+                        mostrarCarregamento(false);
+                        adapter.notifyDataSetChanged();
+                        binding.tvNoHistory.setVisibility(agendamentos.isEmpty() ? View.VISIBLE : View.GONE);
+                    }
+                });
+            }
+        });
     }
 
     @Override

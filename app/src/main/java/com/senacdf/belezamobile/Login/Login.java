@@ -136,7 +136,7 @@ public class Login extends AppCompatActivity {
 
                             runOnUiThread(() -> {
                                 mostrarCarregamento(false);
-                                Toast.makeText(Login.this, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show();
+                                //Toast.makeText(Login.this, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show();
                                 Intent intent = new Intent(Login.this, MainActivity.class);
                                 startActivity(intent);
                                 finish();

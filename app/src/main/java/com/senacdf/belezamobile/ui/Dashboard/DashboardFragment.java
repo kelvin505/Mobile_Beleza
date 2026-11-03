@@ -28,6 +28,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 public class DashboardFragment extends Fragment {
 
@@ -37,6 +38,7 @@ public class DashboardFragment extends Fragment {
     private AppointmentAdapter appointmentAdapter;
     private ServiceAdapter serviceAdapter;
     private int currentServicePage = 0;
+    private String selectedUnitName = "";
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -68,13 +70,13 @@ public class DashboardFragment extends Fragment {
         binding.btnPrevServices.setOnClickListener(v -> {
             if (currentServicePage > 0) {
                 currentServicePage--;
-                carregarServicos();
+                carregarServicosAsync();
             }
         });
 
         binding.btnNextServices.setOnClickListener(v -> {
             currentServicePage++;
-            carregarServicos();
+            carregarServicosAsync();
         });
 
         carregarDadosDashboard();
@@ -86,15 +88,35 @@ public class DashboardFragment extends Fragment {
         carregarDadosDashboard();
     }
 
-    private void carregarDadosDashboard() {
-        carregarUnidadesDashboard();
-        carregarAgendamentos();
-        carregarServicos();
+    private void mostrarCarregamento(boolean carregando) {
+        if (binding != null && binding.progressBarDashboard != null) {
+            binding.progressBarDashboard.setVisibility(carregando ? View.VISIBLE : View.GONE);
+        }
     }
 
-    private String selectedUnitName = "";
+    private void carregarDadosDashboard() {
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            carregarUnidadesDashboardInternal();
+            carregarAgendamentosInternal();
+            carregarServicosInternal();
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
+            }
+        });
+    }
 
-    private void carregarUnidadesDashboard() {
+    private void carregarServicosAsync() {
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            carregarServicosInternal();
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
+            }
+        });
+    }
+
+    private void carregarUnidadesDashboardInternal() {
         List<String> unitNames = new ArrayList<>();
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
@@ -127,21 +149,27 @@ public class DashboardFragment extends Fragment {
             selectedUnitName = unitNames.get(0);
         }
 
-        if (binding != null && binding.actvUnit != null) {
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, unitNames);
-            binding.actvUnit.setAdapter(adapter);
-            binding.actvUnit.setText(selectedUnitName, false);
-            binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
-            binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
-                selectedUnitName = adapter.getItem(position);
-                binding.actvUnit.setText(selectedUnitName, false);
-                carregarServicos();
+        if (isAdded() && getActivity() != null) {
+            requireActivity().runOnUiThread(() -> {
+                if (binding != null && binding.actvUnit != null) {
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, unitNames);
+                    binding.actvUnit.setAdapter(adapter);
+                    binding.actvUnit.setText(selectedUnitName, false);
+                    binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
+                    binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
+                        selectedUnitName = adapter.getItem(position);
+                        binding.actvUnit.setText(selectedUnitName, false);
+                        carregarServicosAsync();
+                    });
+                }
             });
         }
     }
 
-    private void carregarAgendamentos() {
+    private void carregarAgendamentosInternal() {
         appointmentList.clear();
+        if (!isAdded() || getActivity() == null) return;
+
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         int idUsuario = preferences.getInt("id_usuario", -1);
 
@@ -173,10 +201,14 @@ public class DashboardFragment extends Fragment {
                     ));
                 }
 
-                requireActivity().runOnUiThread(() -> {
-                    appointmentAdapter.notifyDataSetChanged();
-                    binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
-                });
+                if (isAdded() && getActivity() != null) {
+                    requireActivity().runOnUiThread(() -> {
+                        if (binding != null) {
+                            appointmentAdapter.notifyDataSetChanged();
+                            binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
+                        }
+                    });
+                }
 
                 rs.close();
                 ps.close();
@@ -187,7 +219,7 @@ public class DashboardFragment extends Fragment {
         }
     }
 
-    private void carregarServicos() {
+    private void carregarServicosInternal() {
         serviceList.clear();
 
         java.util.Map<String, String> descricoes = new java.util.HashMap<>();
@@ -243,11 +275,17 @@ public class DashboardFragment extends Fragment {
             }
         }
 
-        serviceAdapter.notifyDataSetChanged();
-        binding.btnPrevServices.setEnabled(false);
-        binding.btnNextServices.setEnabled(false);
-        binding.btnPrevServices.setAlpha(0.3f);
-        binding.btnNextServices.setAlpha(0.3f);
+        if (isAdded() && getActivity() != null) {
+            requireActivity().runOnUiThread(() -> {
+                if (binding != null) {
+                    serviceAdapter.notifyDataSetChanged();
+                    binding.btnPrevServices.setEnabled(false);
+                    binding.btnNextServices.setEnabled(false);
+                    binding.btnPrevServices.setAlpha(0.3f);
+                    binding.btnNextServices.setAlpha(0.3f);
+                }
+            });
+        }
     }
 
     @Override
