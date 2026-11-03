@@ -28,6 +28,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.concurrent.Executors;
 
 public class PerfilFragment extends Fragment {
 
@@ -67,6 +68,12 @@ public class PerfilFragment extends Fragment {
         binding.btnLogout.setOnClickListener(v -> logout());
 
         setupConfiguracoes();
+    }
+
+    private void mostrarCarregamento(boolean carregando) {
+        if (binding != null && binding.progressBarPerfil != null) {
+            binding.progressBarPerfil.setVisibility(carregando ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void setupConfiguracoes() {
@@ -115,66 +122,100 @@ public class PerfilFragment extends Fragment {
     }
 
     private void validarEAlterarSenha(String currentPass, String newPass) {
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            try {
-                // Verificar senha atual na tabela usuario
-                String sqlCheck = "SELECT senha FROM usuario WHERE id_usuario = ?";
-                PreparedStatement psCheck = conexao.prepareStatement(sqlCheck);
-                psCheck.setInt(1, idUsuario);
-                ResultSet rs = psCheck.executeQuery();
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                try {
+                    String sqlCheck = "SELECT senha FROM usuario WHERE id_usuario = ?";
+                    PreparedStatement psCheck = conexao.prepareStatement(sqlCheck);
+                    psCheck.setInt(1, idUsuario);
+                    ResultSet rs = psCheck.executeQuery();
 
-                if (rs.next()) {
-                    String senhaHashed = rs.getString("senha");
-                    // Verificar usando BCrypt
-                    if (BCrypt.checkpw(currentPass, senhaHashed)) {
-                        // Atualizar para nova senha (Hashed) na tabela usuario
-                        String novaSenhaHashed = BCrypt.hashpw(newPass, BCrypt.gensalt());
-                        String sqlUpdate = "UPDATE usuario SET senha = ? WHERE id_usuario = ?";
-                        PreparedStatement psUpdate = conexao.prepareStatement(sqlUpdate);
-                        psUpdate.setString(1, novaSenhaHashed);
-                        psUpdate.setInt(2, idUsuario);
-                        psUpdate.executeUpdate();
-                        Toast.makeText(requireContext(), R.string.password_change_success, Toast.LENGTH_SHORT).show();
-                        psUpdate.close();
-                    } else {
-                        Toast.makeText(requireContext(), R.string.password_incorrect, Toast.LENGTH_SHORT).show();
+                    if (rs.next()) {
+                        String senhaHashed = rs.getString("senha");
+                        if (BCrypt.checkpw(currentPass, senhaHashed)) {
+                            String novaSenhaHashed = BCrypt.hashpw(newPass, BCrypt.gensalt());
+                            String sqlUpdate = "UPDATE usuario SET senha = ? WHERE id_usuario = ?";
+                            PreparedStatement psUpdate = conexao.prepareStatement(sqlUpdate);
+                            psUpdate.setString(1, novaSenhaHashed);
+                            psUpdate.setInt(2, idUsuario);
+                            psUpdate.executeUpdate();
+                            if (isAdded() && getActivity() != null) {
+                                requireActivity().runOnUiThread(() ->
+                                    Toast.makeText(requireContext(), R.string.password_change_success, Toast.LENGTH_SHORT).show()
+                                );
+                            }
+                            psUpdate.close();
+                        } else {
+                            if (isAdded() && getActivity() != null) {
+                                requireActivity().runOnUiThread(() ->
+                                    Toast.makeText(requireContext(), R.string.password_incorrect, Toast.LENGTH_SHORT).show()
+                                );
+                            }
+                        }
+                    }
+
+                    rs.close();
+                    psCheck.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    if (isAdded() && getActivity() != null) {
+                        requireActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(), "Erro: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                        );
                     }
                 }
-
-                rs.close();
-                psCheck.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(requireContext(), "Erro: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
-        }
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
+            }
+        });
     }
 
     private void carregarDadosUsuario() {
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "SELECT u.nome_usuario, u.email, m.telefone FROM usuario u " +
-                         "LEFT JOIN modelo m ON u.id_usuario = m.id_usuario " +
-                         "WHERE u.id_usuario = ?";
-            try {
-                PreparedStatement preparedStatement = conexao.prepareStatement(sql);
-                preparedStatement.setInt(1, idUsuario);
-                ResultSet resultSet = preparedStatement.executeQuery();
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                String sql = "SELECT u.nome_usuario, u.email, m.telefone FROM usuario u " +
+                             "LEFT JOIN modelo m ON u.id_usuario = m.id_usuario " +
+                             "WHERE u.id_usuario = ?";
+                try {
+                    PreparedStatement preparedStatement = conexao.prepareStatement(sql);
+                    preparedStatement.setInt(1, idUsuario);
+                    ResultSet resultSet = preparedStatement.executeQuery();
 
-                if (resultSet.next()) {
-                    binding.etProfileName.setText(resultSet.getString(1));
-                    binding.etProfileEmail.setText(resultSet.getString(2));
-                    binding.etProfilePhone.setText(resultSet.getString(3));
+                    if (resultSet.next()) {
+                        String nome = resultSet.getString(1);
+                        String email = resultSet.getString(2);
+                        String telefone = resultSet.getString(3);
+                        if (isAdded() && getActivity() != null) {
+                            requireActivity().runOnUiThread(() -> {
+                                if (binding != null) {
+                                    binding.etProfileName.setText(nome);
+                                    binding.etProfileEmail.setText(email);
+                                    binding.etProfilePhone.setText(telefone);
+                                }
+                            });
+                        }
+                    }
+
+                    resultSet.close();
+                    preparedStatement.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    if (isAdded() && getActivity() != null) {
+                        requireActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(), "Erro ao carregar perfil: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                        );
+                    }
                 }
-
-                resultSet.close();
-                preparedStatement.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(requireContext(), "Erro ao carregar perfil: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
-        }
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
+            }
+        });
     }
 
     private void atualizarDados() {
@@ -186,39 +227,50 @@ public class PerfilFragment extends Fragment {
             return;
         }
 
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            try {
-                conexao.setAutoCommit(false);
-                
-                // 1. Atualizar Nome na tabela usuario
-                PreparedStatement psU = conexao.prepareStatement("UPDATE usuario SET nome_usuario = ? WHERE id_usuario = ?");
-                psU.setString(1, nome);
-                psU.setInt(2, idUsuario);
-                psU.executeUpdate();
-                psU.close();
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                try {
+                    conexao.setAutoCommit(false);
 
-                // 2. Atualizar Telefone na tabela modelo
-                PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ? WHERE id_usuario = ?");
-                psM.setString(1, telefone);
-                psM.setInt(2, idUsuario);
-                psM.executeUpdate();
-                psM.close();
+                    PreparedStatement psU = conexao.prepareStatement("UPDATE usuario SET nome_usuario = ? WHERE id_usuario = ?");
+                    psU.setString(1, nome);
+                    psU.setInt(2, idUsuario);
+                    psU.executeUpdate();
+                    psU.close();
 
-                conexao.commit();
-                
-                // Atualizar SharedPreferences também
-                SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-                preferences.edit().putString("nome_usuario", nome).apply();
+                    PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ? WHERE id_usuario = ?");
+                    psM.setString(1, telefone);
+                    psM.setInt(2, idUsuario);
+                    psM.executeUpdate();
+                    psM.close();
 
-                Toast.makeText(requireContext(), R.string.update_success, Toast.LENGTH_SHORT).show();
-                
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                try { conexao.rollback(); } catch (SQLException ex) {}
-                Toast.makeText(requireContext(), "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    conexao.commit();
+
+                    if (isAdded() && getActivity() != null) {
+                        SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+                        preferences.edit().putString("nome_usuario", nome).apply();
+
+                        requireActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(), R.string.update_success, Toast.LENGTH_SHORT).show()
+                        );
+                    }
+
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    try { conexao.rollback(); } catch (SQLException ex) {}
+                    if (isAdded() && getActivity() != null) {
+                        requireActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(), "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                        );
+                    }
+                }
             }
-        }
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
+            }
+        });
     }
 
     private void logout() {

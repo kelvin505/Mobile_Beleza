@@ -12,11 +12,6 @@
     <string name="menu_historico">Agendamentos</string>
     <string name="menu_perfil">Meu Perfil</string>
     <string name="menu_location">Onde Estamos</string>
-    <string name="menu_transform">Transform</string>
-    <string name="menu_reflow">Reflow</string>
-    <string name="menu_slideshow">Slideshow</string>
-    <string name="menu_settings">Configurações</string>
-    <string name="image_view_item_transform_content_description">Descrição da imagem</string>
 
     <string name="fab_content_description">Agendar novo serviço</string>
 

@@ -21,6 +21,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 public class ServicesFragment extends Fragment {
 
@@ -51,8 +52,6 @@ public class ServicesFragment extends Fragment {
                 getActivity().onBackPressed();
             }
         });
-
-        carregarServicos();
     }
 
     @Override
@@ -61,32 +60,55 @@ public class ServicesFragment extends Fragment {
         carregarServicos();
     }
 
-    private void carregarServicos() {
-        serviceList.clear();
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
-            try {
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery();
-
-                while (rs.next()) {
-                    serviceList.add(new Servico(
-                            rs.getInt("id_produto"),
-                            rs.getString("nome_produto"),
-                            rs.getString("descricao")
-                    ));
-                }
-
-                adapter.notifyDataSetChanged();
-                binding.tvNoServices.setVisibility(serviceList.isEmpty() ? View.VISIBLE : View.GONE);
-
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(requireContext(), "Erro ao carregar serviços", Toast.LENGTH_SHORT).show();
-            }
+    private void mostrarCarregamento(boolean carregando) {
+        if (binding != null && binding.progressBarServices != null) {
+            binding.progressBarServices.setVisibility(carregando ? View.VISIBLE : View.GONE);
         }
+    }
+
+    private void carregarServicos() {
+        mostrarCarregamento(true);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            List<Servico> tempServiceList = new ArrayList<>();
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                String sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
+                try {
+                    PreparedStatement ps = conexao.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery();
+
+                    while (rs.next()) {
+                        tempServiceList.add(new Servico(
+                                rs.getInt("id_produto"),
+                                rs.getString("nome_produto"),
+                                rs.getString("descricao")
+                        ));
+                    }
+
+                    rs.close();
+                    ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    if (isAdded() && getActivity() != null) {
+                        requireActivity().runOnUiThread(() -> 
+                            Toast.makeText(requireContext(), "Erro ao carregar serviços", Toast.LENGTH_SHORT).show()
+                        );
+                    }
+                }
+            }
+
+            if (isAdded() && getActivity() != null) {
+                requireActivity().runOnUiThread(() -> {
+                    if (binding != null) {
+                        mostrarCarregamento(false);
+                        serviceList.clear();
+                        serviceList.addAll(tempServiceList);
+                        adapter.notifyDataSetChanged();
+                        binding.tvNoServices.setVisibility(serviceList.isEmpty() ? View.VISIBLE : View.GONE);
+                    }
+                });
+            }
+        });
     }
 
     @Override
