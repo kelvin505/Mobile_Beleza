@@ -38,6 +38,10 @@ import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import android.graphics.Typeface;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+
 
 public class AgendamentoActivity extends AppCompatActivity {
 
@@ -46,6 +50,7 @@ public class AgendamentoActivity extends AppCompatActivity {
     private List<GenericModel> unitList = new ArrayList<>();
     private List<Disponibilidade> slotList = new ArrayList<>();
     private HashSet<CalendarDay> diasDisponiveis = new HashSet<>();
+    private String dataSelecionadaParaAgendamento = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,16 +77,7 @@ public class AgendamentoActivity extends AppCompatActivity {
             return insets;
         });
 
-        Calendar calendar = Calendar.getInstance();
-        // Define a data de hoje já no padrão brasileiro dd/MM/yyyy
-        String dataHoje = String.format(Locale.getDefault(), "%02d/%02d/%04d",
-                calendar.get(Calendar.DAY_OF_MONTH),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.YEAR));
-        binding.etDate.setText(dataHoje);
-
-        binding.tilDate.setEndIconOnClickListener(v -> mostrarCalendarioColorido());
-        binding.etDate.setOnClickListener(v -> mostrarCalendarioColorido());
+        configurarCalendario();
 
         binding.spUnidade.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -101,21 +97,32 @@ public class AgendamentoActivity extends AppCompatActivity {
 
                 carregarDiasDisponiveis(() -> {
                     if (binding == null) return;
+
                     if (!diasDisponiveis.isEmpty()) {
                         CalendarDay primeiraData = diasDisponiveis.iterator().next();
 
-                        // Exibição na tela: dd/MM/yyyy (Soma +1 no mês)
-                        String dataExibicao = String.format(Locale.getDefault(), "%02d/%02d/%04d",
-                                primeiraData.getDay(), primeiraData.getMonth() + 1, primeiraData.getYear());
+                        // 1. Prepara a data para o banco
+                        int mesCorreto = primeiraData.getMonth() + 1;
+                        dataSelecionadaParaAgendamento = String.format(Locale.getDefault(), "%04d-%02d-%02d",
+                                primeiraData.getYear(), mesCorreto, primeiraData.getDay());
 
-                        // Formato para o Banco de Dados: yyyy-MM-dd (Soma +1 no mês)
-                        String dataBanco = String.format(Locale.getDefault(), "%04d-%02d-%02d",
-                                primeiraData.getYear(), primeiraData.getMonth() + 1, primeiraData.getDay());
+                        // 2. Seleciona a data no calendário
+                        binding.calendarView.setSelectedDate(primeiraData);
 
-                        binding.etDate.setText(dataExibicao);
-                        carregarHorariosDisponiveis(dataBanco);
+                        // 3. Configura o calendário (com a data já selecionada)
+                        configurarCalendario();
+
+                        // 4. Força o redesenho imediato para o número ficar branco na hora
+                        binding.calendarView.invalidateDecorators();
+
+                        // 5. Carrega os horários dessa data
+                        carregarHorariosDisponiveis(dataSelecionadaParaAgendamento);
+
                     } else {
-                        binding.etDate.setText("");
+                        binding.calendarView.clearSelection();
+                        configurarCalendario(); // Redesenha para limpar as bolinhas antigas
+                        binding.calendarView.invalidateDecorators();
+                        dataSelecionadaParaAgendamento = "";
                         Toast.makeText(AgendamentoActivity.this, "Não há datas disponíveis para este serviço.", Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -221,7 +228,7 @@ public class AgendamentoActivity extends AppCompatActivity {
             if (onLoaded != null) onLoaded.run();
             return;
         }
-        
+
         int idProduto = ((GenericModel) binding.spProcedimento.getSelectedItem()).getId();
         int idUnidade = ((GenericModel) binding.spUnidade.getSelectedItem()).getId();
 
@@ -256,59 +263,56 @@ public class AgendamentoActivity extends AppCompatActivity {
         }).start();
     }
 
-    private void mostrarCalendarioColorido() {
-        carregarDiasDisponiveis(() -> {
-            if (binding == null) return;
-            if (diasDisponiveis.isEmpty()) {
-                Toast.makeText(this, "Não existem datas de atendimento disponíveis para este serviço.", Toast.LENGTH_LONG).show();
-                return;
+    private void configurarCalendario() {
+        binding.calendarView.removeDecorators();
+
+        // Decorador 1: Pinta os dias disponíveis de laranja
+        binding.calendarView.addDecorator(new DayViewDecorator() {
+            @Override
+            public boolean shouldDecorate(CalendarDay day) {
+                return diasDisponiveis.contains(day);
             }
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            View view = getLayoutInflater().inflate(R.layout.dialog_calendario, null);
-            MaterialCalendarView calendarView = view.findViewById(R.id.calendarViewDialog);
+            @Override
+            public void decorate(DayViewFacade view) {
+                view.addSpan(new StyleSpan(Typeface.BOLD));
+                view.addSpan(new ForegroundColorSpan(ContextCompat.getColor(AgendamentoActivity.this, R.color.senac_laranja)));
+            }
+        });
 
-            calendarView.addDecorator(new DayViewDecorator() {
-                @Override
-                public boolean shouldDecorate(CalendarDay day) {
-                    return diasDisponiveis.contains(day);
-                }
-                @Override
-                public void decorate(DayViewFacade view) {
-                    view.setBackgroundDrawable(ContextCompat.getDrawable(AgendamentoActivity.this, R.drawable.bg_circle_orange));
-                }
-            });
+        // Decorador 2: Pinta o dia SELECIONADO de branco (apenas se ele for um dia disponível)
+        binding.calendarView.addDecorator(new DayViewDecorator() {
+            @Override
+            public boolean shouldDecorate(CalendarDay day) {
+                // Verifica se este é o dia selecionado E se ele tem vaga
+                return binding.calendarView.getSelectedDate() != null
+                        && binding.calendarView.getSelectedDate().equals(day)
+                        && diasDisponiveis.contains(day);
+            }
 
-            builder.setView(view);
-            AlertDialog dialog = builder.create();
+            @Override
+            public void decorate(DayViewFacade view) {
+                // Pinta de branco por cima do laranja
+                view.addSpan(new ForegroundColorSpan(ContextCompat.getColor(AgendamentoActivity.this, R.color.white)));
+            }
+        });
 
-            calendarView.setOnDateChangedListener((widget, date, selected) -> {
-                CalendarDay day = CalendarDay.from(date.getYear(), date.getMonth(), date.getDay());
-                if (diasDisponiveis.contains(day)) {
-
-                    // CORREÇÃO CRÍTICA: Soma +1 no mês do Android
-                    int mesCorreto = date.getMonth() + 1;
-
-                    // Exibição na tela: dd/MM/yyyy
-                    String dataExibicao = String.format(Locale.getDefault(), "%02d/%02d/%04d",
-                            date.getDay(), mesCorreto, date.getYear());
-
-                    // Formato para o Banco de Dados: yyyy-MM-dd
-                    String dataBanco = String.format(Locale.getDefault(), "%04d-%02d-%02d",
-                            date.getYear(), mesCorreto, date.getDay());
-
-                    binding.etDate.setText(dataExibicao);
-                    carregarHorariosDisponiveis(dataBanco);
-                    dialog.dismiss();
-                } else {
-                    Toast.makeText(this, "Não há disponibilidade para esta data", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-            dialog.show();
+        // Listener de clique (mantém igual)
+        binding.calendarView.setOnDateChangedListener((widget, date, selected) -> {
+            CalendarDay day = CalendarDay.from(date.getYear(), date.getMonth(), date.getDay());
+            if (diasDisponiveis.contains(day)) {
+                int mesCorreto = date.getMonth() + 1;
+                dataSelecionadaParaAgendamento = String.format(Locale.getDefault(), "%04d-%02d-%02d",
+                        date.getYear(), mesCorreto, date.getDay());
+                binding.spTimes.setAdapter(null);
+                carregarHorariosDisponiveis(dataSelecionadaParaAgendamento);
+                binding.calendarView.invalidateDecorators();
+            } else {
+                Toast.makeText(this, "Não há vagas para esta data.", Toast.LENGTH_SHORT).show();
+                binding.calendarView.clearSelection();
+            }
         });
     }
-
     private void carregarHorariosDisponiveis(String data) {
         if (binding == null) return;
         if (binding.spProcedimento.getSelectedItem() == null || binding.spUnidade.getSelectedItem() == null) return;
@@ -368,24 +372,21 @@ public class AgendamentoActivity extends AppCompatActivity {
             return;
         }
 
+        // Verifica se o usuário realmente selecionou uma data no calendário
+        if (dataSelecionadaParaAgendamento == null || dataSelecionadaParaAgendamento.isEmpty()) {
+            Toast.makeText(this, "Por favor, selecione uma data no calendário", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         SharedPreferences preferences = getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         int idUsuario = preferences.getInt("id_usuario", -1);
         if (idUsuario == -1) return;
 
         int dispId = slotList.get(binding.spTimes.getSelectedItemPosition()).getId();
-        String data = binding.etDate.getText().toString().trim(); // Ex: 29/10/2026
         String time = slotList.get(binding.spTimes.getSelectedItemPosition()).getHoraInicio();
 
-        // Converte a data de dd/MM/yyyy para yyyy-MM-dd para salvar no MySQL
-        String dataBanco = data;
-        try {
-            String[] partes = data.split("/");
-            if (partes.length == 3) {
-                dataBanco = partes[2] + "-" + partes[1] + "-" + partes[0]; // Vira 2026-10-29
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        // A data JÁ ESTÁ no formato yyyy-MM-dd (ex: 2026-10-29), não precisamos mais converter.
+        String dataBanco = dataSelecionadaParaAgendamento;
 
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
@@ -402,7 +403,7 @@ public class AgendamentoActivity extends AppCompatActivity {
                             "VALUES (?, 'Pendente', ?, ?, ?)";
                     PreparedStatement ps = conexao.prepareStatement(sql);
 
-                    // Usa a data convertida (yyyy-MM-dd) junto com o horário
+                    // Junta a data (yyyy-MM-dd) com a hora (HH:mm) para o MySQL
                     String dataHoraMySQL = dataBanco + " " + time;
 
                     ps.setString(1, dataHoraMySQL);
