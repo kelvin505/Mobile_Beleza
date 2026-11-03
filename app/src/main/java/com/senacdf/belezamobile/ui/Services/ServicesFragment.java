@@ -52,8 +52,6 @@ public class ServicesFragment extends Fragment {
                 getActivity().onBackPressed();
             }
         });
-
-        carregarServicos();
     }
 
     @Override
@@ -71,7 +69,7 @@ public class ServicesFragment extends Fragment {
     private void carregarServicos() {
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
-            serviceList.clear();
+            List<Servico> tempServiceList = new ArrayList<>();
             Connection conexao = ConexaoMySQL.conectar();
             if (conexao != null) {
                 String sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
@@ -80,7 +78,7 @@ public class ServicesFragment extends Fragment {
                     ResultSet rs = ps.executeQuery();
 
                     while (rs.next()) {
-                        serviceList.add(new Servico(
+                        tempServiceList.add(new Servico(
                                 rs.getInt("id_produto"),
                                 rs.getString("nome_produto"),
                                 rs.getString("descricao")
@@ -103,6 +101,8 @@ public class ServicesFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (binding != null) {
                         mostrarCarregamento(false);
+                        serviceList.clear();
+                        serviceList.addAll(tempServiceList);
                         adapter.notifyDataSetChanged();
                         binding.tvNoServices.setVisibility(serviceList.isEmpty() ? View.VISIBLE : View.GONE);
                     }

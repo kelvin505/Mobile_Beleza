@@ -78,8 +78,6 @@ public class DashboardFragment extends Fragment {
             currentServicePage++;
             carregarServicosAsync();
         });
-
-        carregarDadosDashboard();
     }
 
     @Override
@@ -167,13 +165,14 @@ public class DashboardFragment extends Fragment {
     }
 
     private void carregarAgendamentosInternal() {
-        appointmentList.clear();
         if (!isAdded() || getActivity() == null) return;
 
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         int idUsuario = preferences.getInt("id_usuario", -1);
 
         if (idUsuario == -1) return;
+
+        List<DashboardAgendamento> tempAppointmentList = new ArrayList<>();
 
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
@@ -191,7 +190,7 @@ public class DashboardFragment extends Fragment {
                 ResultSet rs = ps.executeQuery();
 
                 while (rs.next()) {
-                    appointmentList.add(new DashboardAgendamento(
+                    tempAppointmentList.add(new DashboardAgendamento(
                             rs.getInt("id_agendamento"),
                             rs.getString("nome_produto"),
                             rs.getString("nome_unidade"),
@@ -201,15 +200,6 @@ public class DashboardFragment extends Fragment {
                     ));
                 }
 
-                if (isAdded() && getActivity() != null) {
-                    requireActivity().runOnUiThread(() -> {
-                        if (binding != null) {
-                            appointmentAdapter.notifyDataSetChanged();
-                            binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
-                        }
-                    });
-                }
-
                 rs.close();
                 ps.close();
                 ConexaoMySQL.fecharConexao(conexao);
@@ -217,10 +207,21 @@ public class DashboardFragment extends Fragment {
                 android.util.Log.e("DashboardFragment", "Erro ao carregar agendamentos", e);
             }
         }
+
+        if (isAdded() && getActivity() != null) {
+            requireActivity().runOnUiThread(() -> {
+                if (binding != null) {
+                    appointmentList.clear();
+                    appointmentList.addAll(tempAppointmentList);
+                    appointmentAdapter.notifyDataSetChanged();
+                    binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
+                }
+            });
+        }
     }
 
     private void carregarServicosInternal() {
-        serviceList.clear();
+        List<DashboardServico> tempServiceList = new ArrayList<>();
 
         java.util.Map<String, String> descricoes = new java.util.HashMap<>();
         descricoes.put("design de barba", "Design profissional de barba com acabamento impecável.");
@@ -261,7 +262,7 @@ public class DashboardFragment extends Fragment {
                     if (pDesc == null || pDesc.trim().isEmpty()) {
                         pDesc = descricoes.getOrDefault(pNome.toLowerCase(), "");
                     }
-                    serviceList.add(new DashboardServico(
+                    tempServiceList.add(new DashboardServico(
                             rs.getInt("id_produto"),
                             pNome,
                             pDesc
@@ -278,6 +279,8 @@ public class DashboardFragment extends Fragment {
         if (isAdded() && getActivity() != null) {
             requireActivity().runOnUiThread(() -> {
                 if (binding != null) {
+                    serviceList.clear();
+                    serviceList.addAll(tempServiceList);
                     serviceAdapter.notifyDataSetChanged();
                     binding.btnPrevServices.setEnabled(false);
                     binding.btnNextServices.setEnabled(false);

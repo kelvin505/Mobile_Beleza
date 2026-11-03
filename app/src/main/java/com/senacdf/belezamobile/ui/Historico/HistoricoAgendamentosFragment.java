@@ -48,8 +48,6 @@ public class HistoricoAgendamentosFragment extends Fragment {
 
         adapter = new AgendamentoAdapter(agendamentos);
         binding.rvHistory.setAdapter(adapter);
-
-        carregarHistorico();
     }
 
     @Override
@@ -67,7 +65,7 @@ public class HistoricoAgendamentosFragment extends Fragment {
     private void carregarHistorico() {
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
-            agendamentos.clear();
+            List<Agendamento> tempAgendamentos = new ArrayList<>();
             if (!isAdded() || getActivity() == null) return;
 
             SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
@@ -90,7 +88,7 @@ public class HistoricoAgendamentosFragment extends Fragment {
                         ResultSet rs = ps.executeQuery();
 
                         while (rs.next()) {
-                            agendamentos.add(new Agendamento(
+                            tempAgendamentos.add(new Agendamento(
                                     rs.getInt(1),
                                     rs.getString(2), // nome_produto
                                     rs.getString(3), // nome_unidade
@@ -116,6 +114,8 @@ public class HistoricoAgendamentosFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (binding != null) {
                         mostrarCarregamento(false);
+                        agendamentos.clear();
+                        agendamentos.addAll(tempAgendamentos);
                         adapter.notifyDataSetChanged();
                         binding.tvNoHistory.setVisibility(agendamentos.isEmpty() ? View.VISIBLE : View.GONE);
                     }
