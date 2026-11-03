@@ -2,66 +2,113 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
     app:cardCornerRadius="16dp"
-    app:cardElevation="4dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/white"
     app:strokeColor="@color/borda_suave"
     app:strokeWidth="1dp">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="start"
         android:padding="16dp">
 
-        <!-- Data e Hora em Destaque -->
-        <TextView
-            android:id="@+id/tvCardDateTime"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="15 Set - 14:30"
-            android:textAlignment="center"
-            android:textColor="@color/senac_laranja"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <!-- Nome do Serviço -->
+        <!-- Nome do Serviço (Topo Esquerda) -->
         <TextView
             android:id="@+id/tvCardServiceName"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Corte de Cabelo"
+            android:layout_marginEnd="12dp"
             android:textColor="@color/texto_escuro"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/tvCardStatus"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Spa Pés" />
 
-        <!-- Unidade -->
-        <TextView
-            android:id="@+id/tvCardUnit"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Unidade Taguatinga"
-            android:textColor="@color/texto_mutado"
-            android:textSize="14sp" />
-
-        <!-- Status (Badge) -->
+        <!-- Status (Topo Direita) -->
         <TextView
             android:id="@+id/tvCardStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:background="@drawable/bg_status_badge"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
-            android:text="Confirmado"
+            android:paddingVertical="5dp"
             android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="REALIZADO" />
 
-    </LinearLayout>
+        <!-- Ícone e Unidade (Abaixo do Nome) -->
+        <ImageView
+            android:id="@+id/ivLocationIcon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginTop="6dp"
+            android:src="@drawable/ic_location"
+            app:tint="@color/texto_mutado"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvCardServiceName"
+            tools:ignore="ContentDescription" />
+
+        <TextView
+            android:id="@+id/tvCardUnit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="@color/texto_mutado"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/ivLocationIcon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/ivLocationIcon"
+            app:layout_constraintTop_toTopOf="@id/ivLocationIcon"
+            tools:text="Taguatinga" />
+
+        <!-- Linha Divisória Suave -->
+        <View
+            android:id="@+id/vDivider"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:background="@color/borda_suave"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvCardUnit" />
+
+        <!-- Data e Horário com Ícone de Relógio (Rodapé do Card) -->
+        <ImageView
+            android:id="@+id/ivClockIcon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginTop="12dp"
+            android:src="@drawable/ic_history"
+            app:tint="@color/senac_laranja"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/vDivider"
+            tools:ignore="ContentDescription" />
+
+        <TextView
+            android:id="@+id/tvCardDateTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="@color/senac_laranja"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@id/ivClockIcon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/ivClockIcon"
+            app:layout_constraintTop_toTopOf="@id/ivClockIcon"
+            tools:text="19/10/2026 - 14:20" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 </com.google.android.material.card.MaterialCardView>
