@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Agendamento Senac DF</string>
+    <string name="app_name">SIAS</string>
     <string name="navigation_drawer_open">Abrir menu lateral</string>
     <string name="navigation_drawer_close">Fechar menu lateral</string>
     <string name="nav_header_title">Senac-DF</string>
@@ -16,8 +16,8 @@
     <string name="fab_content_description">Agendar novo serviço</string>
 
     <!-- Splash Strings -->
-    <string name="app_name_splash">Salão de Beleza</string>
-    <string name="app_subtitle_splash">Senac-DF - Salão-Escola</string>
+    <string name="app_name_splash">Sistema de Agendamento Senac</string>
+    <string name="app_subtitle_splash">Senac-DF</string>
 
     <!-- Login Strings -->
     <string name="title_login">Entrar</string>
