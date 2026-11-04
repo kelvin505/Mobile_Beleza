@@ -68,6 +68,7 @@ dependencies {
     implementation(libs.navigation.ui)
     implementation(libs.play.services.maps)
     implementation(libs.recyclerview)
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

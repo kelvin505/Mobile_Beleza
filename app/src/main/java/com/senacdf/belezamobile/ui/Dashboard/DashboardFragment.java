@@ -39,6 +39,7 @@ public class DashboardFragment extends Fragment {
     private ServiceAdapter serviceAdapter;
     private int currentServicePage = 0;
     private String selectedUnitName = "";
+    private boolean isDataLoaded = false;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -66,6 +67,9 @@ public class DashboardFragment extends Fragment {
         serviceAdapter = new ServiceAdapter(serviceList);
         binding.rvServices.setAdapter(serviceAdapter);
 
+        // Configurar SwipeRefreshLayout (Arrastar para Baixo para Atualizar)
+        binding.swipeRefreshDashboard.setOnRefreshListener(() -> carregarDadosDashboard(true));
+
         // Configurar botões de paginação das setas
         binding.btnPrevServices.setOnClickListener(v -> {
             if (currentServicePage > 0) {
@@ -83,23 +87,36 @@ public class DashboardFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        carregarDadosDashboard();
+        carregarDadosDashboard(false);
     }
 
     private void mostrarCarregamento(boolean carregando) {
         if (binding != null && binding.progressBarDashboard != null) {
-            binding.progressBarDashboard.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            // Só exibe a barra se não for a animação do SwipeRefreshLayout
+            if (!binding.swipeRefreshDashboard.isRefreshing()) {
+                binding.progressBarDashboard.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            }
         }
     }
 
-    private void carregarDadosDashboard() {
+    private void carregarDadosDashboard(boolean forceReload) {
+        if (!forceReload && isDataLoaded && !serviceList.isEmpty()) {
+            return;
+        }
+
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
             carregarUnidadesDashboardInternal();
             carregarAgendamentosInternal();
             carregarServicosInternal();
+            isDataLoaded = true;
             if (isAdded() && getActivity() != null) {
-                requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
+                requireActivity().runOnUiThread(() -> {
+                    mostrarCarregamento(false);
+                    if (binding != null && binding.swipeRefreshDashboard != null) {
+                        binding.swipeRefreshDashboard.setRefreshing(false);
+                    }
+                });
             }
         });
     }

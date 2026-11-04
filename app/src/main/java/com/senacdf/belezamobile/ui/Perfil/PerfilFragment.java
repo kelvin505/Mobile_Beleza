@@ -67,12 +67,19 @@ public class PerfilFragment extends Fragment {
         binding.btnSaveProfile.setOnClickListener(v -> atualizarDados());
         binding.btnLogout.setOnClickListener(v -> logout());
 
+        binding.swipeRefreshPerfil.setOnRefreshListener(() -> carregarDadosUsuario());
+
         setupConfiguracoes();
     }
 
     private void mostrarCarregamento(boolean carregando) {
-        if (binding != null && binding.progressBarPerfil != null) {
-            binding.progressBarPerfil.setVisibility(carregando ? View.VISIBLE : View.GONE);
+        if (binding != null) {
+            if (binding.progressBarPerfil != null && !binding.swipeRefreshPerfil.isRefreshing()) {
+                binding.progressBarPerfil.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            }
+            if (!carregando && binding.swipeRefreshPerfil != null) {
+                binding.swipeRefreshPerfil.setRefreshing(false);
+            }
         }
     }
 

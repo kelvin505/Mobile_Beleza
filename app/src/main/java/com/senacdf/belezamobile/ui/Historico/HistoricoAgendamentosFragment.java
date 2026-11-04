@@ -48,21 +48,29 @@ public class HistoricoAgendamentosFragment extends Fragment {
 
         adapter = new AgendamentoAdapter(agendamentos);
         binding.rvHistory.setAdapter(adapter);
+
+        binding.swipeRefreshHistory.setOnRefreshListener(() -> carregarHistorico(true));
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        carregarHistorico();
+        carregarHistorico(false);
     }
 
     private void mostrarCarregamento(boolean carregando) {
         if (binding != null && binding.progressBarHistory != null) {
-            binding.progressBarHistory.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            if (!binding.swipeRefreshHistory.isRefreshing()) {
+                binding.progressBarHistory.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            }
         }
     }
 
-    private void carregarHistorico() {
+    private void carregarHistorico(boolean forceReload) {
+        if (!forceReload && !agendamentos.isEmpty()) {
+            return;
+        }
+
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
             List<Agendamento> tempAgendamentos = new ArrayList<>();
@@ -114,6 +122,9 @@ public class HistoricoAgendamentosFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (binding != null) {
                         mostrarCarregamento(false);
+                        if (binding.swipeRefreshHistory != null) {
+                            binding.swipeRefreshHistory.setRefreshing(false);
+                        }
                         agendamentos.clear();
                         agendamentos.addAll(tempAgendamentos);
                         adapter.notifyDataSetChanged();
