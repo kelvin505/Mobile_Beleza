@@ -209,8 +209,6 @@ public class AgendamentoActivity extends AppCompatActivity {
                 GenericModel p = productList.get(i);
                 if (p.getId() == targetProductId || (targetProductName != null && p.getName().equalsIgnoreCase(targetProductName))) {
                     binding.spProcedimento.setSelection(i);
-
-                    // A seleção do procedimento já aciona o listener onItemSelected que carrega os horários
                     break;
                 }
             }
@@ -341,7 +339,7 @@ public class AgendamentoActivity extends AppCompatActivity {
 
                     while (rs.next()) {
                         tempSlotList.add(new Disponibilidade(
-                                rs.getInt(1), 
+                                rs.getInt(1),
                                 rs.getString(2),
                                 rs.getString(3),
                                 rs.getInt(4)

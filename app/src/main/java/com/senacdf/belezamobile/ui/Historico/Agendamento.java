@@ -12,10 +12,21 @@ public class Agendamento {
         this.idAgendamento = idAgendamento;
         this.servicoNome = servicoNome;
         this.tipoPratica = tipoPratica;
-        this.data = data;
+        this.data = formatarData(data);
         // Formata de 08:00:00 para 08:00
         this.horario = (horario != null && horario.length() >= 5) ? horario.substring(0, 5) : horario;
         this.status = status;
+    }
+
+    private String formatarData(String dataIso) {
+        if (dataIso == null || dataIso.length() < 10) return dataIso;
+        try {
+            String[] partes = dataIso.split("-");
+            if (partes.length == 3) {
+                return partes[2] + "/" + partes[1] + "/" + partes[0];
+            }
+        } catch (Exception ignored) {}
+        return dataIso;
     }
 
     public int getIdAgendamento() { return idAgendamento; }

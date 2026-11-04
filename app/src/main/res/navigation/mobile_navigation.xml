@@ -6,11 +6,6 @@
     app:startDestination="@+id/nav_Dashboard">
 
     <fragment
-        android:id="@+id/nav_transform"
-        android:name="com.senacdf.belezamobile.ui.transform.TransformFragment"
-        android:label="@string/menu_transform"
-        tools:layout="@layout/fragment_transform" />
-    <fragment
         android:id="@+id/nav_Dashboard"
         android:name="com.senacdf.belezamobile.ui.Dashboard.DashboardFragment"
         android:label="@string/menu_Dashboard"
@@ -33,25 +28,4 @@
         android:name="com.senacdf.belezamobile.ui.Perfil.PerfilFragment"
         android:label="@string/menu_perfil"
         tools:layout="@layout/fragment_perfil" />
-
-
-
-
-    <fragment
-        android:id="@+id/nav_reflow"
-        android:name="com.senacdf.belezamobile.ui.reflow.ReflowFragment"
-        android:label="@string/menu_reflow"
-        tools:layout="@layout/fragment_reflow" />
-
-    <fragment
-        android:id="@+id/nav_slideshow"
-        android:name="com.senacdf.belezamobile.ui.slideshow.SlideshowFragment"
-        android:label="@string/menu_slideshow"
-        tools:layout="@layout/fragment_slideshow" />
-
-    <fragment
-        android:id="@+id/nav_settings"
-        android:name="com.senacdf.belezamobile.ui.settings.SettingsFragment"
-        android:label="@string/menu_settings"
-        tools:layout="@layout/fragment_settings" />
 </navigation>
