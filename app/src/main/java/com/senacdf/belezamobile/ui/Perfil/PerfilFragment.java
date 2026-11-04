@@ -99,33 +99,32 @@ public class PerfilFragment extends Fragment {
 
     private void showAlterarSenhaDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setTitle(R.string.label_change_password);
 
-        LinearLayout layout = new LinearLayout(requireContext());
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(50, 40, 50, 10);
+        View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_alterar_senha, null);
+        com.google.android.material.textfield.TextInputEditText etCurrentPass = view.findViewById(R.id.etCurrentPassword);
+        com.google.android.material.textfield.TextInputEditText etNewPass = view.findViewById(R.id.etNewPassword);
+        android.widget.Button btnCancel = view.findViewById(R.id.btnCancel);
+        android.widget.Button btnConfirm = view.findViewById(R.id.btnConfirm);
 
-        final EditText etCurrentPass = new EditText(requireContext());
-        etCurrentPass.setHint(R.string.hint_current_password);
-        etCurrentPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        layout.addView(etCurrentPass);
+        builder.setView(view);
+        AlertDialog dialog = builder.create();
 
-        final EditText etNewPass = new EditText(requireContext());
-        etNewPass.setHint(R.string.hint_new_password);
-        etNewPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        layout.addView(etNewPass);
-
-        builder.setView(layout);
-
-        builder.setPositiveButton(R.string.btn_confirm, (dialog, which) -> {
-            String currentPass = etCurrentPass.getText().toString();
-            String newPass = etNewPass.getText().toString();
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnConfirm.setOnClickListener(v -> {
+            String currentPass = etCurrentPass.getText() != null ? etCurrentPass.getText().toString().trim() : "";
+            String newPass = etNewPass.getText() != null ? etNewPass.getText().toString().trim() : "";
             if (!currentPass.isEmpty() && !newPass.isEmpty()) {
+                dialog.dismiss();
                 validarEAlterarSenha(currentPass, newPass);
+            } else {
+                Toast.makeText(requireContext(), R.string.error_empty_fields, Toast.LENGTH_SHORT).show();
             }
         });
-        builder.setNegativeButton(R.string.btn_cancel, null);
-        builder.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+        dialog.show();
     }
 
     private void validarEAlterarSenha(String currentPass, String newPass) {
