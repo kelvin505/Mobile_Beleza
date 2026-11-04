@@ -1,6 +1,5 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
     <dimen name="fragment_horizontal_margin">16dp</dimen>
-    <!-- Fallback para compatibilidade com caches antigos do Gradle -->
     <dimen name="item_transform_image_length">0dp</dimen>
 </resources>

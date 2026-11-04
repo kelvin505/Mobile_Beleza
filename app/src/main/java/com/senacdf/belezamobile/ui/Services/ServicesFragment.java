@@ -52,21 +52,30 @@ public class ServicesFragment extends Fragment {
                 getActivity().onBackPressed();
             }
         });
+
+        // Configurar SwipeRefreshLayout
+        binding.swipeRefreshServices.setOnRefreshListener(() -> carregarServicos(true));
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        carregarServicos();
+        carregarServicos(false);
     }
 
     private void mostrarCarregamento(boolean carregando) {
         if (binding != null && binding.progressBarServices != null) {
-            binding.progressBarServices.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            if (!binding.swipeRefreshServices.isRefreshing()) {
+                binding.progressBarServices.setVisibility(carregando ? View.VISIBLE : View.GONE);
+            }
         }
     }
 
-    private void carregarServicos() {
+    private void carregarServicos(boolean forceReload) {
+        if (!forceReload && !serviceList.isEmpty()) {
+            return;
+        }
+
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
             List<Servico> tempServiceList = new ArrayList<>();
@@ -101,6 +110,9 @@ public class ServicesFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (binding != null) {
                         mostrarCarregamento(false);
+                        if (binding.swipeRefreshServices != null) {
+                            binding.swipeRefreshServices.setRefreshing(false);
+                        }
                         serviceList.clear();
                         serviceList.addAll(tempServiceList);
                         adapter.notifyDataSetChanged();
