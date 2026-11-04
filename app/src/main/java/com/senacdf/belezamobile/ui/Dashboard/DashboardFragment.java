@@ -40,6 +40,7 @@ public class DashboardFragment extends Fragment {
     private int currentServicePage = 0;
     private String selectedUnitName = "";
     private boolean isDataLoaded = false;
+    private final List<String> cachedUnitNames = new ArrayList<>();
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -67,6 +68,9 @@ public class DashboardFragment extends Fragment {
         serviceAdapter = new ServiceAdapter(serviceList);
         binding.rvServices.setAdapter(serviceAdapter);
 
+        // Reconfigurar dropdown das unidades se já estiver em memória
+        configurarDropdownUnidadesUI();
+
         // Configurar SwipeRefreshLayout (Arrastar para Baixo para Atualizar)
         binding.swipeRefreshDashboard.setOnRefreshListener(() -> carregarDadosDashboard(true));
 
@@ -80,6 +84,25 @@ public class DashboardFragment extends Fragment {
 
         binding.btnNextServices.setOnClickListener(v -> {
             currentServicePage++;
+            carregarServicosAsync();
+        });
+    }
+
+    private void configurarDropdownUnidadesUI() {
+        if (!isAdded() || getActivity() == null || binding == null || binding.actvUnit == null) return;
+        if (cachedUnitNames.isEmpty()) return;
+
+        if (selectedUnitName.isEmpty()) {
+            selectedUnitName = cachedUnitNames.get(0);
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, cachedUnitNames);
+        binding.actvUnit.setAdapter(adapter);
+        binding.actvUnit.setText(selectedUnitName, false);
+        binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
+        binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
+            selectedUnitName = adapter.getItem(position);
+            binding.actvUnit.setText(selectedUnitName, false);
             carregarServicosAsync();
         });
     }
@@ -101,6 +124,7 @@ public class DashboardFragment extends Fragment {
 
     private void carregarDadosDashboard(boolean forceReload) {
         if (!forceReload && isDataLoaded && !serviceList.isEmpty()) {
+            configurarDropdownUnidadesUI();
             return;
         }
 
@@ -160,24 +184,15 @@ public class DashboardFragment extends Fragment {
             unitNames.add("Taguatinga");
         }
 
-        if (selectedUnitName.isEmpty() && !unitNames.isEmpty()) {
-            selectedUnitName = unitNames.get(0);
+        cachedUnitNames.clear();
+        cachedUnitNames.addAll(unitNames);
+
+        if (selectedUnitName.isEmpty() && !cachedUnitNames.isEmpty()) {
+            selectedUnitName = cachedUnitNames.get(0);
         }
 
         if (isAdded() && getActivity() != null) {
-            requireActivity().runOnUiThread(() -> {
-                if (binding != null && binding.actvUnit != null) {
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, unitNames);
-                    binding.actvUnit.setAdapter(adapter);
-                    binding.actvUnit.setText(selectedUnitName, false);
-                    binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
-                    binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
-                        selectedUnitName = adapter.getItem(position);
-                        binding.actvUnit.setText(selectedUnitName, false);
-                        carregarServicosAsync();
-                    });
-                }
-            });
+            requireActivity().runOnUiThread(this::configurarDropdownUnidadesUI);
         }
     }
 
