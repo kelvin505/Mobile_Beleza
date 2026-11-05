@@ -81,7 +81,7 @@ public class ServicesFragment extends Fragment {
             List<Servico> tempServiceList = new ArrayList<>();
             Connection conexao = ConexaoMySQL.conectar();
             if (conexao != null) {
-                String sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
+                String sql = "SELECT id_produto, nome_produto, descricao, imagem_anexo FROM produto ORDER BY nome_produto ASC";
                 try {
                     PreparedStatement ps = conexao.prepareStatement(sql);
                     ResultSet rs = ps.executeQuery();
@@ -90,7 +90,8 @@ public class ServicesFragment extends Fragment {
                         tempServiceList.add(new Servico(
                                 rs.getInt("id_produto"),
                                 rs.getString("nome_produto"),
-                                rs.getString("descricao")
+                                rs.getString("descricao"),
+                                rs.getString("imagem_anexo")
                         ));
                     }
 
@@ -140,11 +141,32 @@ public class ServicesFragment extends Fragment {
             return new ViewHolder(itemBinding);
         }
 
+        private int obterIconeServico(String nome, String imagemAnexo) {
+            String nomeLower = (nome != null) ? nome.toLowerCase() : "";
+            if (nomeLower.contains("barba") || nomeLower.contains("cabelo") || nomeLower.contains("corte")) {
+                return com.senacdf.belezamobile.R.drawable.ic_scissors;
+            } else {
+                return com.senacdf.belezamobile.R.drawable.ic_person;
+            }
+        }
+
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Servico s = list.get(position);
             holder.binding.tvServiceName.setText(s.getNome());
             holder.binding.tvServiceInfo.setText(s.getDescricao());
+
+            String imageUrl = s.getImagemAnexo();
+            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                com.bumptech.glide.Glide.with(holder.itemView.getContext())
+                        .load(imageUrl)
+                        .placeholder(com.senacdf.belezamobile.R.drawable.ic_scissors)
+                        .error(com.senacdf.belezamobile.R.drawable.ic_scissors)
+                        .centerCrop()
+                        .into(holder.binding.ivServiceIcon);
+            } else {
+                holder.binding.ivServiceIcon.setImageResource(obterIconeServico(s.getNome(), s.getImagemAnexo()));
+            }
         }
 
         @Override

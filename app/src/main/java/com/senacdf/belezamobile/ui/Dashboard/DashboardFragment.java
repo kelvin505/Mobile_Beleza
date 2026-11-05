@@ -265,7 +265,7 @@ public class DashboardFragment extends Fragment {
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             try {
-                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao FROM produto p " +
+                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao, p.imagem_anexo FROM produto p " +
                              "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
                              "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
                              "WHERE LOWER(u.nome_unidade) = LOWER(?) AND u.situacao = 'A' ORDER BY p.nome_produto ASC";
@@ -282,7 +282,8 @@ public class DashboardFragment extends Fragment {
                     tempServiceList.add(new DashboardServico(
                             rs.getInt("id_produto"),
                             pNome,
-                            pDesc
+                            pDesc,
+                            rs.getString("imagem_anexo")
                     ));
                 }
                 rs.close();
@@ -347,11 +348,13 @@ public class DashboardFragment extends Fragment {
         int id;
         String nome;
         String descricao;
+        String imagemAnexo;
 
-        public DashboardServico(int id, String nome, String descricao) {
+        public DashboardServico(int id, String nome, String descricao, String imagemAnexo) {
             this.id = id;
             this.nome = nome;
             this.descricao = descricao;
+            this.imagemAnexo = imagemAnexo;
         }
     }
 
@@ -413,6 +416,18 @@ public class DashboardFragment extends Fragment {
             holder.binding.tvServiceName.setText(item.nome);
             String infoText = selectedUnitName + (!item.descricao.isEmpty() ? " - " + item.descricao : "");
             holder.binding.tvServiceInfo.setText(infoText);
+
+            String imageUrl = item.imagemAnexo;
+            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                com.bumptech.glide.Glide.with(holder.itemView.getContext())
+                        .load(imageUrl)
+                        .placeholder(R.drawable.ic_scissors)
+                        .error(R.drawable.ic_scissors)
+                        .centerCrop()
+                        .into(holder.binding.ivServiceIcon);
+            } else {
+                holder.binding.ivServiceIcon.setImageResource(R.drawable.ic_scissors);
+            }
 
             holder.itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(requireContext(), AgendamentoActivity.class);
