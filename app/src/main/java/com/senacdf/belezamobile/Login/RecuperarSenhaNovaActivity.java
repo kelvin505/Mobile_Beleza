@@ -83,6 +83,19 @@ public class RecuperarSenhaNovaActivity extends AppCompatActivity {
                     int affected = ps.executeUpdate();
                     ps.close();
 
+                    if (affected > 0) {
+                        try {
+                            PreparedStatement psClean = conexao.prepareStatement(
+                                "DELETE FROM passwordresettoken WHERE id_usuario IN (SELECT id_usuario FROM usuario WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)))"
+                            );
+                            psClean.setString(1, email);
+                            psClean.executeUpdate();
+                            psClean.close();
+                        } catch (Exception exDel) {
+                            android.util.Log.w("RecuperarSenhaNova", "Erro ao limpar tokens residuais", exDel);
+                        }
+                    }
+
                     runOnUiThread(() -> {
                         if (affected > 0) {
                             Toast.makeText(RecuperarSenhaNovaActivity.this, "Senha redefinida com sucesso!", Toast.LENGTH_LONG).show();

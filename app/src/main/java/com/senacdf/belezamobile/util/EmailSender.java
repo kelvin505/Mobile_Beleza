@@ -2,9 +2,12 @@ package com.senacdf.belezamobile.util;
 
 import com.senacdf.belezamobile.BuildConfig;
 
+import java.io.UnsupportedEncodingException;
 import java.util.Properties;
 import javax.mail.Authenticator;
+import javax.mail.IllegalWriteException;
 import javax.mail.Message;
+import javax.mail.MessagingException;
 import javax.mail.PasswordAuthentication;
 import javax.mail.Session;
 import javax.mail.Transport;
@@ -16,7 +19,8 @@ public class EmailSender {
     private static final String SENDER_EMAIL = BuildConfig.GMAIL_USER;
     private static final String SENDER_PASSWORD = BuildConfig.GMAIL_APP_PASSWORD;
 
-    public static void enviarCodigo(String destinatario, String codigo) throws Exception {
+    public static void enviarCodigo(String destinatario, String codigo)
+            throws EmailException, UnsupportedEncodingException, MessagingException {
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");

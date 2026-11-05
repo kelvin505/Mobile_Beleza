@@ -46,8 +46,11 @@ public class ConexaoMySQL {
             String dbUrl = URL;
             if (dbUrl != null && !dbUrl.isEmpty()) {
                 if (!dbUrl.contains("?")) {
-                    dbUrl += "?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&connectTimeout=10000&socketTimeout=10000";
+                    dbUrl += "?useSSL=false&verifyServerCertificate=false&allowPublicKeyRetrieval=true&connectTimeout=10000&socketTimeout=10000";
                 } else {
+                    if (dbUrl.contains("useSSL=true") && !dbUrl.contains("verifyServerCertificate")) {
+                        dbUrl += "&verifyServerCertificate=false";
+                    }
                     if (!dbUrl.contains("allowPublicKeyRetrieval")) {
                         dbUrl += "&allowPublicKeyRetrieval=true";
                     }
