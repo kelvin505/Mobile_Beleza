@@ -3,6 +3,7 @@ package com.senacdf.belezamobile.ui.Perfil;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,6 +29,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 public class PerfilFragment extends Fragment {
@@ -65,11 +70,40 @@ public class PerfilFragment extends Fragment {
         });
 
         binding.btnSaveProfile.setOnClickListener(v -> atualizarDados());
+        binding.etProfileBirthDate.setOnClickListener(v -> selecionarDataNascimento());
         binding.btnLogout.setOnClickListener(v -> logout());
 
         binding.swipeRefreshPerfil.setOnRefreshListener(() -> carregarDadosUsuario());
 
         setupConfiguracoes();
+    }
+
+    private void selecionarDataNascimento() {
+        Calendar hoje = Calendar.getInstance();
+        DatePickerDialog seletor = new DatePickerDialog(requireContext(), (view, year, month, day) -> {
+            if (binding != null) {
+                binding.etProfileBirthDate.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d", day, month + 1, year));
+            }
+        }, hoje.get(Calendar.YEAR), hoje.get(Calendar.MONTH), hoje.get(Calendar.DAY_OF_MONTH));
+        seletor.getDatePicker().setMaxDate(hoje.getTimeInMillis());
+        seletor.show();
+    }
+
+    private String formatarDataNascimento(String dataIso) {
+        if (dataIso == null || dataIso.isEmpty()) return "";
+        try {
+            SimpleDateFormat entrada = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+            entrada.setLenient(false);
+            return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(entrada.parse(dataIso));
+        } catch (ParseException e) {
+            return dataIso;
+        }
+    }
+
+    private java.sql.Date converterDataNascimento(String data) throws ParseException {
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy", Locale.ROOT);
+        formato.setLenient(false);
+        return new java.sql.Date(formato.parse(data).getTime());
     }
 
     private void mostrarCarregamento(boolean carregando) {
@@ -185,7 +219,7 @@ public class PerfilFragment extends Fragment {
         Executors.newSingleThreadExecutor().execute(() -> {
             Connection conexao = ConexaoMySQL.conectar();
             if (conexao != null) {
-                String sql = "SELECT u.nome_usuario, u.email, m.telefone FROM usuario u " +
+                String sql = "SELECT u.nome_usuario, u.email, m.telefone, m.data_nascimento FROM usuario u " +
                              "LEFT JOIN modelo m ON u.id_usuario = m.id_usuario " +
                              "WHERE u.id_usuario = ?";
                 try {
@@ -197,12 +231,14 @@ public class PerfilFragment extends Fragment {
                         String nome = resultSet.getString(1);
                         String email = resultSet.getString(2);
                         String telefone = resultSet.getString(3);
+                        String dataNascimento = formatarDataNascimento(resultSet.getString(4));
                         if (isAdded() && getActivity() != null) {
                             requireActivity().runOnUiThread(() -> {
                                 if (binding != null) {
                                     binding.etProfileName.setText(nome);
                                     binding.etProfileEmail.setText(email);
                                     binding.etProfilePhone.setText(telefone);
+                                    binding.etProfileBirthDate.setText(dataNascimento);
                                 }
                             });
                         }
@@ -228,8 +264,9 @@ public class PerfilFragment extends Fragment {
     private void atualizarDados() {
         String nome = binding.etProfileName.getText().toString().trim();
         String telefone = binding.etProfilePhone.getText().toString().trim();
+        String dataNascimento = binding.etProfileBirthDate.getText().toString().trim();
 
-        if (nome.isEmpty() || telefone.isEmpty()) {
+        if (nome.isEmpty() || telefone.isEmpty() || dataNascimento.isEmpty()) {
             Toast.makeText(requireContext(), R.string.error_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -247,9 +284,14 @@ public class PerfilFragment extends Fragment {
                     psU.executeUpdate();
                     psU.close();
 
-                    PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ? WHERE id_usuario = ?");
+                    PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ?, data_nascimento = ? WHERE id_usuario = ?");
                     psM.setString(1, telefone);
-                    psM.setInt(2, idUsuario);
+                    try {
+                        psM.setDate(2, converterDataNascimento(dataNascimento));
+                    } catch (ParseException e) {
+                        throw new SQLException("Data de nascimento inválida", e);
+                    }
+                    psM.setInt(3, idUsuario);
                     psM.executeUpdate();
                     psM.close();
 
