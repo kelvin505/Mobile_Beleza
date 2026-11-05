@@ -1,29 +1,41 @@
-# Integração de Imagens do Cloudinary nos Cards de Serviços
+# Tag de Disponibilidade nos Cards de Serviços
 
-Carregar e exibir as fotos reais dos serviços armazenadas no banco de dados (`imagem_anexo` apontando para URLs do Cloudinary) utilizando Glide nos cards de serviços da aplicação mobile.
+Adicionar uma tag (badge) no canto superior direito dos cards de serviços informando se o serviço está **Disponível** (verde) ou **Indisponível** (vermelho), com verificação em tempo real no banco de dados sobre vagas de disponibilidade (`disponibilidade`).
 
 ## User Review Required
 
 > [!IMPORTANT]
-> - Adicionar a dependência do Glide (`com.github.bumptech.glide:glide:4.16.0`) em `app/build.gradle.kts`.
-> - Atualizar o adapter de serviços em `ServicesFragment.java` para carregar a URL presente em `s.getImagemAnexo()` usando Glide, com tratamento de fallback/placeholder.
+> - A verificação de disponibilidade consultará no banco se o serviço possui vagas restantes (`total_vagas - ocupados > 0`).
+> - Se houver pelo menos uma vaga disponível para qualquer dia, o badge será exibido em verde com o texto **"Disponível"**.
+> - Se não houver vagas disponíveis, o badge será exibido em vermelho com o texto **"Indisponível"**.
 
 ## Proposed Changes
 
-### Dependencies
+### UI & Layout
 
-#### [MODIFY] [build.gradle.kts](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/build.gradle.kts)
-- Adicionar biblioteca Glide para carregamento de imagens de URLs (Cloudinary).
+#### [MODIFY] [item_service.xml](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/res/layout/item_service.xml)
+- Adicionar um `TextView` (`tvAvailabilityBadge`) posicionado no canto superior direito do card usando o fundo `@drawable/bg_status_badge`.
+- Ajustar restrições do título (`tvServiceName`) para não se sobrepor ao badge.
 
-### UI & Logic
+### Models & Logic
+
+#### [MODIFY] [Servico.java](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Services/Servico.java)
+- Adicionar o campo `boolean disponivel` e o método `isDisponivel()`.
 
 #### [MODIFY] [ServicesFragment.java](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Services/ServicesFragment.java)
-- Substituir a lógica de ícone estático no `ServicoAdapter` pelo carregamento de imagem via Glide (`Glide.with(context).load(s.getImagemAnexo()).placeholder(...).into(holder.binding.ivServiceIcon)`).
+- Atualizar a consulta SQL para incluir a subconsulta `EXISTS (...) AS disponivel`.
+- Atualizar o `ServicoAdapter` para configurar o texto e a cor de fundo do badge (`tvAvailabilityBadge`).
+
+#### [MODIFY] [DashboardFragment.java](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Dashboard/DashboardFragment.java)
+- Atualizar a consulta SQL em `carregarServicos()` para incluir a verificação de disponibilidade (`disponivel`).
+- Atualizar a classe estática `DashboardServico` com o campo `boolean disponivel`.
+- Atualizar o `ServiceAdapter` para configurar o badge visual (`tvAvailabilityBadge`).
 
 ## Verification Plan
 
 ### Automated Tests
-- Sincronização do Gradle e compilação do projeto (`gradle_build("app:assembleDebug")`).
+- Compilar o projeto com Gradle (`gradle_build("app:assembleDebug")`).
 
 ### Manual Verification
-- Executar o app e verificar se os cards de serviços exibem corretamente as fotos vindas do Cloudinary a partir do banco de dados.
+- Executar a aplicação e verificar os cards na tela principal e na tela de serviços.
+- Garantir que os serviços com disponibilidade ativa apresentem o badge verde "Disponível" e serviços sem vagas apresentem o badge vermelho "Indisponível".

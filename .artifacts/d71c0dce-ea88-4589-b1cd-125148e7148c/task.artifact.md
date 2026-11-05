@@ -1,5 +1,7 @@
 # Tasks
 
-- [x] Adicionar dependência do Glide em `app/build.gradle.kts` `[x]`
-- [x] Atualizar `ServicesFragment.java` para carregar URLs do Cloudinary com Glide `[x]`
-- [x] Sincronizar Gradle e compilar o projeto com sucesso `[x]`
+- [x] Adicionar `tvAvailabilityBadge` em `item_service.xml` `[x]`
+- [x] Atualizar modelo `Servico.java` com `disponivel` `[x]`
+- [x] Atualizar consulta SQL e adapter em `ServicesFragment.java` `[x]`
+- [x] Atualizar consulta SQL, modelo e adapter em `DashboardFragment.java` `[x]`
+- [x] Compilar projeto e verificar build bem-sucedido `[x]`

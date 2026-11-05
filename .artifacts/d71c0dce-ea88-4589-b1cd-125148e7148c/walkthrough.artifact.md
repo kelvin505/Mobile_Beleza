@@ -1,15 +1,17 @@
-# Walkthrough - Formatação e Ajuste de Espaçamento dos Cards de Serviços
+# Walkthrough - Automação Direta da Verificação de Disponibilidade via Banco de Dados
 
-Ajustado o layout dos cards de serviços (`item_service.xml`) para eliminar o excesso de espaço em branco vertical e garantir uma apresentação visual compacta, alinhada e elegante.
+Reestruturada a verificação de disponibilidade no **Dashboard** (`DashboardFragment.java`) e na tela de **Serviços** (`ServicesFragment.java`) para consultar de forma direta e automatizada a existência de vagas cadastradas na tabela `disponibilidade` para cada unidade.
 
 ## Changes
 
-### UI & Layout
+### Automation & Queries
 
-#### [MODIFY] [item_service.xml](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/res/layout/item_service.xml)
-- Aumentado o container da foto para `80dp x 80dp` e alinhado ao topo do card.
-- Reduzido o padding interno do container para `12dp` e a margem vertical entre os cards para `6dp`.
-- Ajustado o texto descritivo (`tvServiceInfo`) com limite de linhas (`maxLines="3"` e `ellipsize="end"`), garantindo que todos os cards tenham altura uniforme e sem espaços em branco desnecessários.
+#### [MODIFY] [DashboardFragment.java](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Dashboard/DashboardFragment.java)
+- A verificação de vagas de cada produto para a unidade selecionada passou a consultar diretamente a tabela `disponibilidade` combinada com o total de agendamentos (`agendamento`).
+- Se houver qualquer horário cadastrado na unidade para o produto com vagas remanescentes (`total_vagas - ocupados > 0` ou sem limite estipulado), a flag `disponivel` é marcada como `true` (tag verde "Disponível"). Caso contrário, `false` (tag vermelha "Indisponível").
+
+#### [MODIFY] [ServicesFragment.java](file:///C:/Users/joao57559566/Music/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Services/ServicesFragment.java)
+- Aplicada a mesma consulta direta automatizada na listagem geral de serviços.
 
 ## Verification Results
 
