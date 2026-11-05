@@ -2,6 +2,8 @@ package com.senacdf.belezamobile.Cadastro;
 
 import android.os.Bundle;
 import android.app.DatePickerDialog;
+import android.content.res.Configuration;
+import android.view.ContextThemeWrapper;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -11,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.senacdf.belezamobile.config.ConexaoMySQL;
+import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.ActivityCadastroBinding;
 
 import org.mindrot.jbcrypt.BCrypt;
@@ -86,10 +89,17 @@ public class Cadastro extends AppCompatActivity {
 
     private void selecionarDataNascimento() {
         Calendar hoje = Calendar.getInstance();
-        DatePickerDialog seletor = new DatePickerDialog(this, (view, year, month, day) -> {
+        Locale localeAnterior = Locale.getDefault();
+        Locale.setDefault(new Locale("pt", "BR"));
+        Configuration configuration = new Configuration(getResources().getConfiguration());
+        configuration.setLocale(new Locale("pt", "BR"));
+        ContextThemeWrapper contextoPtBr = new ContextThemeWrapper(this, R.style.Theme_SenacBeleza);
+        contextoPtBr.applyOverrideConfiguration(configuration);
+        DatePickerDialog seletor = new DatePickerDialog(contextoPtBr, (view, year, month, day) -> {
             binding.etDataNascimento.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d", day, month + 1, year));
         }, hoje.get(Calendar.YEAR), hoje.get(Calendar.MONTH), hoje.get(Calendar.DAY_OF_MONTH));
         seletor.getDatePicker().setMaxDate(hoje.getTimeInMillis());
+        seletor.setOnDismissListener(dialog -> Locale.setDefault(localeAnterior));
         seletor.show();
     }
 

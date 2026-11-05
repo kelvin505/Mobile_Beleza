@@ -4,8 +4,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.app.DatePickerDialog;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -80,12 +82,19 @@ public class PerfilFragment extends Fragment {
 
     private void selecionarDataNascimento() {
         Calendar hoje = Calendar.getInstance();
-        DatePickerDialog seletor = new DatePickerDialog(requireContext(), (view, year, month, day) -> {
+        Locale localeAnterior = Locale.getDefault();
+        Locale.setDefault(new Locale("pt", "BR"));
+        Configuration configuration = new Configuration(getResources().getConfiguration());
+        configuration.setLocale(new Locale("pt", "BR"));
+        ContextThemeWrapper contextoPtBr = new ContextThemeWrapper(requireContext(), R.style.Theme_SenacBeleza);
+        contextoPtBr.applyOverrideConfiguration(configuration);
+        DatePickerDialog seletor = new DatePickerDialog(contextoPtBr, (view, year, month, day) -> {
             if (binding != null) {
                 binding.etProfileBirthDate.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d", day, month + 1, year));
             }
         }, hoje.get(Calendar.YEAR), hoje.get(Calendar.MONTH), hoje.get(Calendar.DAY_OF_MONTH));
         seletor.getDatePicker().setMaxDate(hoje.getTimeInMillis());
+        seletor.setOnDismissListener(dialog -> Locale.setDefault(localeAnterior));
         seletor.show();
     }
 
