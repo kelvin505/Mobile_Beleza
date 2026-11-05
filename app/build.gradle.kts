@@ -27,11 +27,19 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "DB_URL", "\"${dotenv.getProperty("URL") ?: ""}\"")
-        buildConfigField("String", "DB_USUARIO", "\"${dotenv.getProperty("USUARIO") ?: ""}\"")
-        buildConfigField("String", "DB_SENHA", "\"${dotenv.getProperty("SENHA") ?: ""}\"")
-        buildConfigField("String", "GMAIL_USER", "\"${dotenv.getProperty("GMAIL_USER") ?: ""}\"")
-        buildConfigField("String", "GMAIL_APP_PASSWORD", "\"${dotenv.getProperty("GMAIL_APP_PASSWORD") ?: ""}\"")
+        fun getEnvProp(vararg keys: String, default: String = ""): String {
+            for (k in keys) {
+                val value = dotenv.getProperty(k)?.trim()
+                if (!value.isNullOrEmpty()) return value
+            }
+            return default
+        }
+
+        buildConfigField("String", "DB_URL", "\"${getEnvProp("URL", "DB_URL", default = "jdbc:mysql://mysql-beleza-db-edu-d579.h.aivencloud.com:21234/beleza_db")}\"")
+        buildConfigField("String", "DB_USUARIO", "\"${getEnvProp("USUARIO", "DB_USUARIO", default = "avnadmin")}\"")
+        buildConfigField("String", "DB_SENHA", "\"${getEnvProp("SENHA", "DB_SENHA", default = "AVNS_9WemrYkhnTMSn4Io0WM")}\"")
+        buildConfigField("String", "GMAIL_USER", "\"${getEnvProp("GMAIL_USER", default = "")}\"")
+        buildConfigField("String", "GMAIL_APP_PASSWORD", "\"${getEnvProp("GMAIL_APP_PASSWORD", default = "")}\"")
     }
 
     buildTypes {

@@ -38,6 +38,10 @@ import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import android.graphics.Typeface;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+
 
 public class AgendamentoActivity extends AppCompatActivity {
 
@@ -46,7 +50,7 @@ public class AgendamentoActivity extends AppCompatActivity {
     private List<GenericModel> unitList = new ArrayList<>();
     private List<Disponibilidade> slotList = new ArrayList<>();
     private HashSet<CalendarDay> diasDisponiveis = new HashSet<>();
-    private String dataSelecionadaSql = "";
+    private String dataSelecionadaParaAgendamento = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,16 +77,7 @@ public class AgendamentoActivity extends AppCompatActivity {
             return insets;
         });
 
-        Calendar calendar = Calendar.getInstance();
-        int ano = calendar.get(Calendar.YEAR);
-        int mes = calendar.get(Calendar.MONTH) + 1;
-        int dia = calendar.get(Calendar.DAY_OF_MONTH);
-        dataSelecionadaSql = String.format(Locale.getDefault(), "%04d-%02d-%02d", ano, mes, dia);
-        String dataHojeExibicao = String.format(Locale.getDefault(), "%02d/%02d/%04d", dia, mes, ano);
-        binding.etDate.setText(dataHojeExibicao);
-
-        binding.tilDate.setEndIconOnClickListener(v -> mostrarCalendarioColorido());
-        binding.etDate.setOnClickListener(v -> mostrarCalendarioColorido());
+        configurarCalendario();
 
         binding.spUnidade.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -97,11 +92,40 @@ public class AgendamentoActivity extends AppCompatActivity {
         binding.spProcedimento.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                // Ao mudar o serviço, limpamos a data e horários para forçar nova consulta
-                binding.etDate.setText("");
                 slotList.clear();
-                // Limpando o Spinner de horários com segurança
                 binding.spTimes.setAdapter(null);
+
+                carregarDiasDisponiveis(() -> {
+                    if (binding == null) return;
+
+                    if (!diasDisponiveis.isEmpty()) {
+                        CalendarDay primeiraData = diasDisponiveis.iterator().next();
+
+                        // 1. Prepara a data para o banco
+                        int mesCorreto = primeiraData.getMonth() + 1;
+                        dataSelecionadaParaAgendamento = String.format(Locale.getDefault(), "%04d-%02d-%02d",
+                                primeiraData.getYear(), mesCorreto, primeiraData.getDay());
+
+                        // 2. Seleciona a data no calendário
+                        binding.calendarView.setSelectedDate(primeiraData);
+
+                        // 3. Configura o calendário (com a data já selecionada)
+                        configurarCalendario();
+
+                        // 4. Força o redesenho imediato para o número ficar branco na hora
+                        binding.calendarView.invalidateDecorators();
+
+                        // 5. Carrega os horários dessa data
+                        carregarHorariosDisponiveis(dataSelecionadaParaAgendamento);
+
+                    } else {
+                        binding.calendarView.clearSelection();
+                        configurarCalendario(); // Redesenha para limpar as bolinhas antigas
+                        binding.calendarView.invalidateDecorators();
+                        dataSelecionadaParaAgendamento = "";
+                        Toast.makeText(AgendamentoActivity.this, "Não há datas disponíveis para este serviço.", Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
@@ -193,115 +217,151 @@ public class AgendamentoActivity extends AppCompatActivity {
         }
     }
 
-    private void carregarDiasDisponiveis() {
-        if (binding.spProcedimento.getSelectedItem() == null || binding.spUnidade.getSelectedItem() == null) return;
-        
+    private void carregarDiasDisponiveis(Runnable onLoaded) {
+        if (binding == null) {
+            if (onLoaded != null) onLoaded.run();
+            return;
+        }
+        if (binding.spProcedimento.getSelectedItem() == null || binding.spUnidade.getSelectedItem() == null) {
+            if (onLoaded != null) onLoaded.run();
+            return;
+        }
+
         int idProduto = ((GenericModel) binding.spProcedimento.getSelectedItem()).getId();
         int idUnidade = ((GenericModel) binding.spUnidade.getSelectedItem()).getId();
 
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            try {
-                String sql = "SELECT DISTINCT d.data_disponibilidade FROM disponibilidade d " +
-                             "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
-                             "WHERE pu.id_unidade = ? AND pu.id_produto = ?";
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idUnidade);
-                ps.setInt(2, idProduto);
-                ResultSet rs = ps.executeQuery();
+        new Thread(() -> {
+            HashSet<CalendarDay> tempDias = new HashSet<>();
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                try {
+                    String sql = "SELECT DISTINCT d.data_disponibilidade FROM disponibilidade d " +
+                                 "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
+                                 "WHERE pu.id_unidade = ? AND pu.id_produto = ?";
+                    PreparedStatement ps = conexao.prepareStatement(sql);
+                    ps.setInt(1, idUnidade);
+                    ps.setInt(2, idProduto);
+                    ResultSet rs = ps.executeQuery();
+                    while (rs.next()) {
+                        java.sql.Date date = rs.getDate(1);
+                        Calendar cal = Calendar.getInstance(); cal.setTime(date);
+                        tempDias.add(CalendarDay.from(cal));
+                    }
+                    rs.close(); ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) { e.printStackTrace(); }
+            }
+
+            runOnUiThread(() -> {
+                if (binding == null) return;
                 diasDisponiveis.clear();
-                while (rs.next()) {
-                    java.sql.Date date = rs.getDate(1);
-                    Calendar cal = Calendar.getInstance(); cal.setTime(date);
-                    diasDisponiveis.add(CalendarDay.from(cal));
-                }
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) { e.printStackTrace(); }
-        }
+                diasDisponiveis.addAll(tempDias);
+                if (onLoaded != null) onLoaded.run();
+            });
+        }).start();
     }
 
-    private void mostrarCalendarioColorido() {
-        carregarDiasDisponiveis();
-        
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        View view = getLayoutInflater().inflate(R.layout.dialog_calendario, null);
-        MaterialCalendarView calendarView = view.findViewById(R.id.calendarViewDialog);
+    private void configurarCalendario() {
+        binding.calendarView.removeDecorators();
 
-        calendarView.addDecorator(new DayViewDecorator() {
+        // Decorador 1: Pinta os dias disponíveis de laranja
+        binding.calendarView.addDecorator(new DayViewDecorator() {
             @Override
             public boolean shouldDecorate(CalendarDay day) {
                 return diasDisponiveis.contains(day);
             }
+
             @Override
             public void decorate(DayViewFacade view) {
-                view.setBackgroundDrawable(ContextCompat.getDrawable(AgendamentoActivity.this, R.drawable.bg_circle_green));
+                view.addSpan(new StyleSpan(Typeface.BOLD));
+                view.addSpan(new ForegroundColorSpan(ContextCompat.getColor(AgendamentoActivity.this, R.color.senac_laranja)));
             }
         });
 
-        builder.setView(view);
-        AlertDialog dialog = builder.create();
+        // Decorador 2: Pinta o dia SELECIONADO de branco (apenas se ele for um dia disponível)
+        binding.calendarView.addDecorator(new DayViewDecorator() {
+            @Override
+            public boolean shouldDecorate(CalendarDay day) {
+                // Verifica se este é o dia selecionado E se ele tem vaga
+                return binding.calendarView.getSelectedDate() != null
+                        && binding.calendarView.getSelectedDate().equals(day)
+                        && diasDisponiveis.contains(day);
+            }
 
-        calendarView.setOnDateChangedListener((widget, date, selected) -> {
-            if (diasDisponiveis.contains(date)) {
-                dataSelecionadaSql = String.format(Locale.getDefault(), "%04d-%02d-%02d", 
-                        date.getYear(), date.getMonth() + 1, date.getDay());
-                String selectedDateExibicao = String.format(Locale.getDefault(), "%02d/%02d/%04d", 
-                        date.getDay(), date.getMonth() + 1, date.getYear());
-                binding.etDate.setText(selectedDateExibicao);
-                carregarHorariosDisponiveis(dataSelecionadaSql);
-                dialog.dismiss();
+            @Override
+            public void decorate(DayViewFacade view) {
+                // Pinta de branco por cima do laranja
+                view.addSpan(new ForegroundColorSpan(ContextCompat.getColor(AgendamentoActivity.this, R.color.white)));
+            }
+        });
+
+        // Listener de clique (mantém igual)
+        binding.calendarView.setOnDateChangedListener((widget, date, selected) -> {
+            CalendarDay day = CalendarDay.from(date.getYear(), date.getMonth(), date.getDay());
+            if (diasDisponiveis.contains(day)) {
+                int mesCorreto = date.getMonth() + 1;
+                dataSelecionadaParaAgendamento = String.format(Locale.getDefault(), "%04d-%02d-%02d",
+                        date.getYear(), mesCorreto, date.getDay());
+                binding.spTimes.setAdapter(null);
+                carregarHorariosDisponiveis(dataSelecionadaParaAgendamento);
+                binding.calendarView.invalidateDecorators();
             } else {
-                Toast.makeText(this, "Não há disponibilidade para esta data", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Não há vagas para esta data.", Toast.LENGTH_SHORT).show();
+                binding.calendarView.clearSelection();
             }
         });
-
-        dialog.show();
     }
-
     private void carregarHorariosDisponiveis(String data) {
+        if (binding == null) return;
         if (binding.spProcedimento.getSelectedItem() == null || binding.spUnidade.getSelectedItem() == null) return;
         
         int idProduto = ((GenericModel) binding.spProcedimento.getSelectedItem()).getId();
         int idUnidade = ((GenericModel) binding.spUnidade.getSelectedItem()).getId();
 
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "SELECT d.id_disponibilidade, d.hora_inicio, d.hora_fim, (d.total_vagas - IFNULL(a.ocupados, 0)) as vagas_restantes " +
-                         "FROM disponibilidade d " +
-                         "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
-                         "LEFT JOIN (SELECT id_disponibilidade, COUNT(*) as ocupados FROM agendamento " +
-                         "WHERE situacao NOT IN ('Cancelado', 'Não Compareceu') GROUP BY id_disponibilidade) a " +
-                         "ON d.id_disponibilidade = a.id_disponibilidade " +
-                         "WHERE pu.id_unidade = ? AND pu.id_produto = ? AND d.data_disponibilidade = ? " +
-                         "AND (d.total_vagas - IFNULL(a.ocupados, 0)) > 0";
-            try {
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idUnidade);
-                ps.setInt(2, idProduto);
-                ps.setString(3, data);
-                ResultSet rs = ps.executeQuery();
+        new Thread(() -> {
+            List<Disponibilidade> tempSlotList = new ArrayList<>();
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                String sql = "SELECT d.id_disponibilidade, d.hora_inicio, d.hora_fim, (d.total_vagas - IFNULL(a.ocupados, 0)) as vagas_restantes " +
+                             "FROM disponibilidade d " +
+                             "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
+                             "LEFT JOIN (SELECT id_disponibilidade, COUNT(*) as ocupados FROM agendamento " +
+                             "WHERE situacao NOT IN ('Cancelado', 'Não Compareceu') GROUP BY id_disponibilidade) a " +
+                             "ON d.id_disponibilidade = a.id_disponibilidade " +
+                             "WHERE pu.id_unidade = ? AND pu.id_produto = ? AND d.data_disponibilidade = ? " +
+                             "AND (d.total_vagas - IFNULL(a.ocupados, 0)) > 0";
+                try {
+                    PreparedStatement ps = conexao.prepareStatement(sql);
+                    ps.setInt(1, idUnidade);
+                    ps.setInt(2, idProduto);
+                    ps.setDate(3, java.sql.Date.valueOf(data));
+                    ResultSet rs = ps.executeQuery();
 
-                slotList.clear();
-                while (rs.next()) {
-                    slotList.add(new Disponibilidade(
-                            rs.getInt(1), 
-                            rs.getString(2),
-                            rs.getString(3),
-                            rs.getInt(4)
-                    ));
+                    while (rs.next()) {
+                        tempSlotList.add(new Disponibilidade(
+                                rs.getInt(1),
+                                rs.getString(2),
+                                rs.getString(3),
+                                rs.getInt(4)
+                        ));
+                    }
+
+                    rs.close(); ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    e.printStackTrace();
                 }
+            }
 
-                ArrayAdapter<Disponibilidade> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, slotList);
+            runOnUiThread(() -> {
+                if (binding == null) return;
+                slotList.clear();
+                slotList.addAll(tempSlotList);
+                ArrayAdapter<Disponibilidade> adapter = new ArrayAdapter<>(AgendamentoActivity.this, android.R.layout.simple_spinner_item, slotList);
                 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
                 binding.spTimes.setAdapter(adapter);
-
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        }
+            });
+        }).start();
     }
 
     private void confirmarAgendamento() {
@@ -310,13 +370,21 @@ public class AgendamentoActivity extends AppCompatActivity {
             return;
         }
 
+        // Verifica se o usuário realmente selecionou uma data no calendário
+        if (dataSelecionadaParaAgendamento == null || dataSelecionadaParaAgendamento.isEmpty()) {
+            Toast.makeText(this, "Por favor, selecione uma data no calendário", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         SharedPreferences preferences = getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         int idUsuario = preferences.getInt("id_usuario", -1);
         if (idUsuario == -1) return;
 
         int dispId = slotList.get(binding.spTimes.getSelectedItemPosition()).getId();
-        String data = dataSelecionadaSql;
         String time = slotList.get(binding.spTimes.getSelectedItemPosition()).getHoraInicio();
+
+        // A data JÁ ESTÁ no formato yyyy-MM-dd (ex: 2026-10-29), não precisamos mais converter.
+        String dataBanco = dataSelecionadaParaAgendamento;
 
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
@@ -330,12 +398,12 @@ public class AgendamentoActivity extends AppCompatActivity {
 
                 if (idModelo != -1) {
                     String sql = "INSERT INTO agendamento (data_hora_agendamento, situacao, id_disponibilidade, id_modelo, id_usuario) " +
-                                 "VALUES (?, 'Pendente', ?, ?, ?)";
+                            "VALUES (?, 'Pendente', ?, ?, ?)";
                     PreparedStatement ps = conexao.prepareStatement(sql);
-                    
-                    // Ajuste: O 'time' já vem como HH:mm:ss do banco, não precisa somar :00
-                    String dataHoraMySQL = data + " " + time;
-                    
+
+                    // Junta a data (yyyy-MM-dd) com a hora (HH:mm) para o MySQL
+                    String dataHoraMySQL = dataBanco + " " + time;
+
                     ps.setString(1, dataHoraMySQL);
                     ps.setInt(2, dispId);
                     ps.setInt(3, idModelo);
