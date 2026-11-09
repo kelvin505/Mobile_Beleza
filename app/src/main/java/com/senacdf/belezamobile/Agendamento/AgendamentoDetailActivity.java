@@ -63,44 +63,55 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
     }
 
     private void carregarDetalhes() {
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "SELECT a.*, p.nome_produto, u.nome_unidade, d.hora_inicio, d.data_disponibilidade " +
-                         "FROM agendamento a " +
-                         "JOIN disponibilidade d ON a.id_disponibilidade = d.id_disponibilidade " +
-                         "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
-                         "JOIN produto p ON pu.id_produto = p.id_produto " +
-                         "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
-                         "WHERE a.id_agendamento = ?";
-            try {
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idAgendamento);
-                ResultSet rs = ps.executeQuery();
+        new Thread(() -> {
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                String sql = "SELECT a.*, p.nome_produto, u.nome_unidade, d.hora_inicio, d.data_disponibilidade " +
+                             "FROM agendamento a " +
+                             "JOIN disponibilidade d ON a.id_disponibilidade = d.id_disponibilidade " +
+                             "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
+                             "JOIN produto p ON pu.id_produto = p.id_produto " +
+                             "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
+                             "WHERE a.id_agendamento = ?";
+                try {
+                    PreparedStatement ps = conexao.prepareStatement(sql);
+                    ps.setInt(1, idAgendamento);
+                    ResultSet rs = ps.executeQuery();
 
-                if (rs.next()) {
-                    binding.tvUnitNameDetail.setText(rs.getString("nome_unidade"));
-                    binding.tvServiceNameDetail.setText(rs.getString("nome_produto"));
-                    binding.tvDateDetail.setText(formatarData(rs.getString("data_disponibilidade")));
-                    
-                    String hora = rs.getString("hora_inicio");
-                    if (hora != null && hora.length() >= 5) {
-                        hora = hora.substring(0, 5);
+                    if (rs.next()) {
+                        String nomeUnidade = rs.getString("nome_unidade");
+                        String nomeProduto = rs.getString("nome_produto");
+                        String dataFormatada = formatarData(rs.getString("data_disponibilidade"));
+                        String hora = rs.getString("hora_inicio");
+                        if (hora != null && hora.length() >= 5) {
+                            hora = hora.substring(0, 5);
+                        }
+                        String horaFinal = hora;
+                        String situacao = rs.getString("situacao");
+
+                        runOnUiThread(() -> {
+                            if (binding == null) return;
+                            binding.tvUnitNameDetail.setText(nomeUnidade);
+                            binding.tvServiceNameDetail.setText(nomeProduto);
+                            binding.tvDateDetail.setText(dataFormatada);
+                            binding.tvTimeDetail.setText(horaFinal);
+                            binding.tvStatusDetail.setText("Status: " + situacao);
+
+                            if (situacao.equalsIgnoreCase("Cancelado")) {
+                                binding.btnCancelAgendamentoDetail.setVisibility(View.GONE);
+                            }
+                        });
                     }
-                    binding.tvTimeDetail.setText(hora);
-                    
-                    binding.tvStatusDetail.setText("Status: " + rs.getString("situacao"));
-                    
-                    if (rs.getString("situacao").equalsIgnoreCase("Cancelado")) {
-                        binding.btnCancelAgendamentoDetail.setVisibility(View.GONE);
-                    }
+
+                    rs.close(); ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    runOnUiThread(() ->
+                        Toast.makeText(AgendamentoDetailActivity.this, "Erro ao carregar detalhes", Toast.LENGTH_SHORT).show()
+                    );
                 }
-
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(this, "Erro ao carregar detalhes", Toast.LENGTH_SHORT).show();
             }
-        }
+        }).start();
     }
 
     private void confirmarCancelamento() {
@@ -124,22 +135,32 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
     }
 
     private void cancelarNoBanco() {
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            String sql = "UPDATE agendamento SET situacao = 'Cancelado' WHERE id_agendamento = ?";
-            try {
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idAgendamento);
-                if (ps.executeUpdate() > 0) {
-                    Toast.makeText(this, "Cancelado com sucesso!", Toast.LENGTH_SHORT).show();
-                    finish();
+        new Thread(() -> {
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                String sql = "UPDATE agendamento SET situacao = 'Cancelado' WHERE id_agendamento = ?";
+                try {
+                    PreparedStatement ps = conexao.prepareStatement(sql);
+                    ps.setInt(1, idAgendamento);
+                    boolean sucesso = ps.executeUpdate() > 0;
+                    ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+
+                    runOnUiThread(() -> {
+                        if (sucesso) {
+                            Toast.makeText(AgendamentoDetailActivity.this, "Cancelado com sucesso!", Toast.LENGTH_SHORT).show();
+                            finish();
+                        } else {
+                            Toast.makeText(AgendamentoDetailActivity.this, "Erro ao cancelar", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } catch (SQLException e) {
+                    runOnUiThread(() ->
+                        Toast.makeText(AgendamentoDetailActivity.this, "Erro ao cancelar: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                    );
                 }
-                ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(this, "Erro ao cancelar", Toast.LENGTH_SHORT).show();
             }
-        }
+        }).start();
     }
 
     @Override
