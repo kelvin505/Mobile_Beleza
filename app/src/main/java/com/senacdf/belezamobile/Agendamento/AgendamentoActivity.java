@@ -51,6 +51,7 @@ public class AgendamentoActivity extends AppCompatActivity {
     private List<Disponibilidade> slotList = new ArrayList<>();
     private HashSet<CalendarDay> diasDisponiveis = new HashSet<>();
     private String dataSelecionadaParaAgendamento = "";
+    private CalendarDay ultimaDataValidaSelecionada = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,6 +101,7 @@ public class AgendamentoActivity extends AppCompatActivity {
 
                     if (!diasDisponiveis.isEmpty()) {
                         CalendarDay primeiraData = diasDisponiveis.iterator().next();
+                        ultimaDataValidaSelecionada = primeiraData;
 
                         // 1. Prepara a data para o banco
                         int mesCorreto = primeiraData.getMonth() + 1;
@@ -264,7 +266,7 @@ public class AgendamentoActivity extends AppCompatActivity {
     private void configurarCalendario() {
         binding.calendarView.removeDecorators();
 
-        // Decorador 1: Pinta os dias disponíveis de laranja
+        // Decorador 1: Pinta e destaca TODOS os dias disponíveis com borda/fundo
         binding.calendarView.addDecorator(new DayViewDecorator() {
             @Override
             public boolean shouldDecorate(CalendarDay day) {
@@ -274,31 +276,31 @@ public class AgendamentoActivity extends AppCompatActivity {
             @Override
             public void decorate(DayViewFacade view) {
                 view.addSpan(new StyleSpan(Typeface.BOLD));
+                view.setBackgroundDrawable(ContextCompat.getDrawable(AgendamentoActivity.this, R.drawable.bg_circle_orange_outline));
                 view.addSpan(new ForegroundColorSpan(ContextCompat.getColor(AgendamentoActivity.this, R.color.senac_laranja)));
             }
         });
 
-        // Decorador 2: Pinta o dia SELECIONADO de branco (apenas se ele for um dia disponível)
+        // Decorador 2: Pinta o dia SELECIONADO com círculo laranja preenchido e texto branco
         binding.calendarView.addDecorator(new DayViewDecorator() {
             @Override
             public boolean shouldDecorate(CalendarDay day) {
-                // Verifica se este é o dia selecionado E se ele tem vaga
-                return binding.calendarView.getSelectedDate() != null
-                        && binding.calendarView.getSelectedDate().equals(day)
-                        && diasDisponiveis.contains(day);
+                CalendarDay selected = binding.calendarView.getSelectedDate();
+                return selected != null && selected.equals(day) && diasDisponiveis.contains(day);
             }
 
             @Override
             public void decorate(DayViewFacade view) {
-                // Pinta de branco por cima do laranja
+                view.addSpan(new StyleSpan(Typeface.BOLD));
+                view.setBackgroundDrawable(ContextCompat.getDrawable(AgendamentoActivity.this, R.drawable.bg_circle_orange));
                 view.addSpan(new ForegroundColorSpan(ContextCompat.getColor(AgendamentoActivity.this, R.color.white)));
             }
         });
 
-        // Listener de clique (mantém igual)
+        // Listener de clique
         binding.calendarView.setOnDateChangedListener((widget, date, selected) -> {
-            CalendarDay day = CalendarDay.from(date.getYear(), date.getMonth(), date.getDay());
-            if (diasDisponiveis.contains(day)) {
+            if (diasDisponiveis.contains(date)) {
+                ultimaDataValidaSelecionada = date;
                 int mesCorreto = date.getMonth() + 1;
                 dataSelecionadaParaAgendamento = String.format(Locale.getDefault(), "%04d-%02d-%02d",
                         date.getYear(), mesCorreto, date.getDay());
@@ -307,7 +309,12 @@ public class AgendamentoActivity extends AppCompatActivity {
                 binding.calendarView.invalidateDecorators();
             } else {
                 Toast.makeText(this, "Não há vagas para esta data.", Toast.LENGTH_SHORT).show();
-                binding.calendarView.clearSelection();
+                if (ultimaDataValidaSelecionada != null) {
+                    binding.calendarView.setSelectedDate(ultimaDataValidaSelecionada);
+                } else {
+                    binding.calendarView.clearSelection();
+                }
+                binding.calendarView.invalidateDecorators();
             }
         });
     }
