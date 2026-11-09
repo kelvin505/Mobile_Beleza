@@ -72,19 +72,26 @@ public class AdminActivity extends AppCompatActivity {
             return insets;
         });
 
+        // Configurar Navegação Admin Extra (Atalhos para outras páginas de gestão)
+        binding.btnManageServices.setOnClickListener(v -> {
+            startActivity(new Intent(this, ManageServicesActivity.class));
+        });
+
+        binding.btnManageUsers.setOnClickListener(v -> {
+            startActivity(new Intent(this, ManageUsersActivity.class));
+        });
+
         adapter = new ActiveTimeAdapter(activeTimes);
         binding.rvTimeLinks.setAdapter(adapter);
+
+        binding.etAdminDate.setOnClickListener(v -> showDatePicker());
+        binding.btnSaveCalendar.setOnClickListener(v -> saveSchedule());
 
         binding.spAdminUnidade.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                GenericModel unit = unidades.get(position);
-                carregarProdutosPorUnidade(unit.getId());
-                
-                // Limpar data e lista ao trocar a unidade
-                binding.etAdminDate.setText("");
-                activeTimes.clear();
-                adapter.notifyDataSetChanged();
+                GenericModel u = unidades.get(position);
+                carregarProdutosPorUnidade(u.getId());
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
@@ -93,27 +100,12 @@ public class AdminActivity extends AppCompatActivity {
         binding.spAdminProduto.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                // Limpar data e lista ao trocar o serviço
-                binding.etAdminDate.setText("");
-                activeTimes.clear();
-                adapter.notifyDataSetChanged();
+                if (selectedDateStr != null) {
+                    carregarDadosData(selectedDateStr);
+                }
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
-        });
-
-        // Seletores de Data
-        binding.tilAdminDate.setEndIconOnClickListener(v -> showDatePicker());
-        binding.etAdminDate.setOnClickListener(v -> showDatePicker());
-
-        binding.btnSaveCalendar.setOnClickListener(v -> saveSchedule());
-        binding.btnManageUsers.setOnClickListener(v -> {
-             Intent intent = new Intent(this, ManageUsersActivity.class);
-             startActivity(intent);
-        });
-        binding.btnManageServices.setOnClickListener(v -> {
-             Intent intent = new Intent(this, ManageServicesActivity.class);
-             startActivity(intent);
         });
     }
 

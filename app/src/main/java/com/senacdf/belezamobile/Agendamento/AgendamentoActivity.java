@@ -38,6 +38,7 @@ import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executors;
 import android.graphics.Typeface;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
@@ -143,80 +144,95 @@ public class AgendamentoActivity extends AppCompatActivity {
     }
 
     private void carregarFiltrosIniciais() {
-        Connection conexao = ConexaoMySQL.conectar();
-        unitList.clear();
-        if (conexao != null) {
-            try {
-                PreparedStatement psU = conexao.prepareStatement("SELECT id_unidade, nome_unidade FROM unidade WHERE situacao = 'A' ORDER BY nome_unidade ASC");
-                ResultSet rsU = psU.executeQuery();
-                while (rsU.next()) unitList.add(new GenericModel(rsU.getInt(1), rsU.getString(2)));
-                rsU.close(); psU.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) { e.printStackTrace(); }
-        }
-
-        if (unitList.isEmpty()) {
-            unitList.add(new GenericModel(1, "Ceilândia"));
-            unitList.add(new GenericModel(2, "Gama"));
-            unitList.add(new GenericModel(3, "Plano Piloto"));
-            unitList.add(new GenericModel(4, "Recanto das Emas"));
-            unitList.add(new GenericModel(5, "Santa Maria"));
-            unitList.add(new GenericModel(6, "São Sebastião"));
-            unitList.add(new GenericModel(7, "Sobradinho"));
-            unitList.add(new GenericModel(8, "Taguatinga"));
-        }
-        ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, unitList);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.spUnidade.setAdapter(adapter);
-
-        String targetUnit = getIntent().getStringExtra("selected_unit_name");
-        if (targetUnit != null) {
-            for (int i = 0; i < unitList.size(); i++) {
-                if (unitList.get(i).getName().equalsIgnoreCase(targetUnit)) {
-                    binding.spUnidade.setSelection(i);
-                    break;
-                }
+        Executors.newSingleThreadExecutor().execute(() -> {
+            List<GenericModel> tempUnits = new ArrayList<>();
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                try {
+                    PreparedStatement psU = conexao.prepareStatement("SELECT id_unidade, nome_unidade FROM unidade WHERE situacao = 'A' ORDER BY nome_unidade ASC");
+                    ResultSet rsU = psU.executeQuery();
+                    while (rsU.next()) tempUnits.add(new GenericModel(rsU.getInt(1), rsU.getString(2)));
+                    rsU.close(); psU.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) { e.printStackTrace(); }
             }
-            getIntent().removeExtra("selected_unit_name");
-        }
+
+            if (tempUnits.isEmpty()) {
+                tempUnits.add(new GenericModel(1, "Ceilândia"));
+                tempUnits.add(new GenericModel(2, "Gama"));
+                tempUnits.add(new GenericModel(3, "Plano Piloto"));
+                tempUnits.add(new GenericModel(4, "Recanto das Emas"));
+                tempUnits.add(new GenericModel(5, "Santa Maria"));
+                tempUnits.add(new GenericModel(6, "São Sebastião"));
+                tempUnits.add(new GenericModel(7, "Sobradinho"));
+                tempUnits.add(new GenericModel(8, "Taguatinga"));
+            }
+
+            runOnUiThread(() -> {
+                if (binding == null) return;
+                unitList.clear();
+                unitList.addAll(tempUnits);
+                ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(AgendamentoActivity.this, android.R.layout.simple_spinner_item, unitList);
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                binding.spUnidade.setAdapter(adapter);
+
+                String targetUnit = getIntent().getStringExtra("selected_unit_name");
+                if (targetUnit != null) {
+                    for (int i = 0; i < unitList.size(); i++) {
+                        if (unitList.get(i).getName().equalsIgnoreCase(targetUnit)) {
+                            binding.spUnidade.setSelection(i);
+                            break;
+                        }
+                    }
+                    getIntent().removeExtra("selected_unit_name");
+                }
+            });
+        });
     }
 
     private void carregarServicosPorUnidade(int idUnidade) {
-        productList.clear();
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            try {
-                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto FROM produto p " +
-                             "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
-                             "WHERE pu.id_unidade = ? ORDER BY p.nome_produto ASC";
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ps.setInt(1, idUnidade);
-                ResultSet rs = ps.executeQuery();
-                while (rs.next()) {
-                    productList.add(new GenericModel(rs.getInt("id_produto"), rs.getString("nome_produto")));
-                }
-                rs.close(); ps.close();
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) { e.printStackTrace(); }
-        }
-
-        ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, productList);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.spProcedimento.setAdapter(adapter);
-
-        int targetProductId = getIntent().getIntExtra("selected_product_id", -1);
-        String targetProductName = getIntent().getStringExtra("selected_product_name");
-        if (targetProductId != -1 || targetProductName != null) {
-            for (int i = 0; i < productList.size(); i++) {
-                GenericModel p = productList.get(i);
-                if (p.getId() == targetProductId || (targetProductName != null && p.getName().equalsIgnoreCase(targetProductName))) {
-                    binding.spProcedimento.setSelection(i);
-                    break;
-                }
+        Executors.newSingleThreadExecutor().execute(() -> {
+            List<GenericModel> tempProducts = new ArrayList<>();
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                try {
+                    String sql = "SELECT DISTINCT p.id_produto, p.nome_produto FROM produto p " +
+                                 "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
+                                 "WHERE pu.id_unidade = ? ORDER BY p.nome_produto ASC";
+                    PreparedStatement ps = conexao.prepareStatement(sql);
+                    ps.setInt(1, idUnidade);
+                    ResultSet rs = ps.executeQuery();
+                    while (rs.next()) {
+                        tempProducts.add(new GenericModel(rs.getInt("id_produto"), rs.getString("nome_produto")));
+                    }
+                    rs.close(); ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) { e.printStackTrace(); }
             }
-            getIntent().removeExtra("selected_product_id");
-            getIntent().removeExtra("selected_product_name");
-        }
+
+            runOnUiThread(() -> {
+                if (binding == null) return;
+                productList.clear();
+                productList.addAll(tempProducts);
+                ArrayAdapter<GenericModel> adapter = new ArrayAdapter<>(AgendamentoActivity.this, android.R.layout.simple_spinner_item, productList);
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                binding.spProcedimento.setAdapter(adapter);
+
+                int targetProductId = getIntent().getIntExtra("selected_product_id", -1);
+                String targetProductName = getIntent().getStringExtra("selected_product_name");
+                if (targetProductId != -1 || targetProductName != null) {
+                    for (int i = 0; i < productList.size(); i++) {
+                        GenericModel p = productList.get(i);
+                        if (p.getId() == targetProductId || (targetProductName != null && p.getName().equalsIgnoreCase(targetProductName))) {
+                            binding.spProcedimento.setSelection(i);
+                            break;
+                        }
+                    }
+                    getIntent().removeExtra("selected_product_id");
+                    getIntent().removeExtra("selected_product_name");
+                }
+            });
+        });
     }
 
     private void carregarDiasDisponiveis(Runnable onLoaded) {
@@ -377,7 +393,6 @@ public class AgendamentoActivity extends AppCompatActivity {
             return;
         }
 
-        // Verifica se o usuário realmente selecionou uma data no calendário
         if (dataSelecionadaParaAgendamento == null || dataSelecionadaParaAgendamento.isEmpty()) {
             Toast.makeText(this, "Por favor, selecione uma data no calendário", Toast.LENGTH_SHORT).show();
             return;
@@ -387,48 +402,69 @@ public class AgendamentoActivity extends AppCompatActivity {
         int idUsuario = preferences.getInt("id_usuario", -1);
         if (idUsuario == -1) return;
 
-        int dispId = slotList.get(binding.spTimes.getSelectedItemPosition()).getId();
-        String time = slotList.get(binding.spTimes.getSelectedItemPosition()).getHoraInicio();
+        int selectedPosition = binding.spTimes.getSelectedItemPosition();
+        if (selectedPosition < 0 || selectedPosition >= slotList.size()) return;
 
-        // A data JÁ ESTÁ no formato yyyy-MM-dd (ex: 2026-10-29), não precisamos mais converter.
+        int dispId = slotList.get(selectedPosition).getId();
+        String time = slotList.get(selectedPosition).getHoraInicio();
         String dataBanco = dataSelecionadaParaAgendamento;
 
-        Connection conexao = ConexaoMySQL.conectar();
-        if (conexao != null) {
-            try {
-                int idModelo = -1;
-                PreparedStatement psM = conexao.prepareStatement("SELECT id_modelo FROM modelo WHERE id_usuario = ?");
-                psM.setInt(1, idUsuario);
-                ResultSet rsM = psM.executeQuery();
-                if (rsM.next()) idModelo = rsM.getInt(1);
-                rsM.close(); psM.close();
+        binding.btnConfirmSchedule.setEnabled(false);
 
-                if (idModelo != -1) {
-                    String sql = "INSERT INTO agendamento (data_hora_agendamento, situacao, id_disponibilidade, id_modelo, id_usuario) " +
-                            "VALUES (?, 'Pendente', ?, ?, ?)";
-                    PreparedStatement ps = conexao.prepareStatement(sql);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            boolean sucesso = false;
+            String mensagem = "";
+            Connection conexao = ConexaoMySQL.conectar();
+            if (conexao != null) {
+                try {
+                    int idModelo = -1;
+                    PreparedStatement psM = conexao.prepareStatement("SELECT id_modelo FROM modelo WHERE id_usuario = ?");
+                    psM.setInt(1, idUsuario);
+                    ResultSet rsM = psM.executeQuery();
+                    if (rsM.next()) idModelo = rsM.getInt(1);
+                    rsM.close(); psM.close();
 
-                    // Junta a data (yyyy-MM-dd) com a hora (HH:mm) para o MySQL
-                    String dataHoraMySQL = dataBanco + " " + time;
+                    if (idModelo != -1) {
+                        String sql = "INSERT INTO agendamento (data_hora_agendamento, situacao, id_disponibilidade, id_modelo, id_usuario) " +
+                                "VALUES (?, 'Pendente', ?, ?, ?)";
+                        PreparedStatement ps = conexao.prepareStatement(sql);
+                        String dataHoraMySQL = dataBanco + " " + time;
 
-                    ps.setString(1, dataHoraMySQL);
-                    ps.setInt(2, dispId);
-                    ps.setInt(3, idModelo);
-                    ps.setInt(4, idUsuario);
+                        ps.setString(1, dataHoraMySQL);
+                        ps.setInt(2, dispId);
+                        ps.setInt(3, idModelo);
+                        ps.setInt(4, idUsuario);
 
-                    if (ps.executeUpdate() > 0) {
-                        Toast.makeText(this, "Agendamento realizado!", Toast.LENGTH_SHORT).show();
-                        finish();
+                        if (ps.executeUpdate() > 0) {
+                            sucesso = true;
+                            mensagem = "Agendamento realizado!";
+                        }
+                        ps.close();
+                    } else {
+                        mensagem = "Perfil incompleto";
                     }
-                    ps.close();
-                } else {
-                    Toast.makeText(this, "Perfil incompleto", Toast.LENGTH_SHORT).show();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } catch (SQLException e) {
+                    mensagem = "Erro: " + e.getMessage();
                 }
-                ConexaoMySQL.fecharConexao(conexao);
-            } catch (SQLException e) {
-                Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            } else {
+                mensagem = "Erro de conexão com o banco";
             }
-        }
+
+            final boolean finalSucesso = sucesso;
+            final String finalMensagem = mensagem;
+            runOnUiThread(() -> {
+                if (binding != null) {
+                    binding.btnConfirmSchedule.setEnabled(true);
+                }
+                if (!finalMensagem.isEmpty()) {
+                    Toast.makeText(AgendamentoActivity.this, finalMensagem, Toast.LENGTH_SHORT).show();
+                }
+                if (finalSucesso) {
+                    finish();
+                }
+            });
+        });
     }
 
     @Override

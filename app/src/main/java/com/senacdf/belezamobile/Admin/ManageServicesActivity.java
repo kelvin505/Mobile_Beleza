@@ -43,28 +43,26 @@ public class ManageServicesActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        carregarUnidades();
         configurarSpinnerStatus();
+        carregarUnidades();
 
         binding.spManageServiceUnidade.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 GenericModel selection = unidades.get(position);
                 if (selection.getId() == -1) {
-                    binding.tilNewUnitName.setVisibility(View.VISIBLE);
+                    binding.etNewUnitName.setVisibility(View.VISIBLE);
                     binding.etServiceAddress.setText("");
-                    binding.spUnitStatus.setSelection(0); // Ativo por padrão para novas
+                    binding.spUnitStatus.setSelection(0);
                 } else {
-                    binding.tilNewUnitName.setVisibility(View.GONE);
-                    binding.etServiceAddress.setText(selection.getAddress() != null ? selection.getAddress() : "");
-
-                    // Selecionar status correto
+                    binding.etNewUnitName.setVisibility(View.GONE);
+                    binding.etServiceAddress.setText(selection.getAddress());
                     if ("D".equals(selection.getStatus())) {
                         binding.spUnitStatus.setSelection(1);
                     } else {
