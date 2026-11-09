@@ -79,7 +79,7 @@ public class PerfilFragment extends Fragment {
 
 
         // 1. CONFIGURA O CLIQUE NO ÍCONE DE CALENDÁRIO
-        binding.etProfileBirthDateLayout.setEndIconOnClickListener(v -> abrirCalendario());
+        binding.etProfileBirthDateLayout.setEndIconOnClickListener(v -> selecionarDataNascimento());
 
 // 2. CONFIGURA A MÁSCARA ENQUANTO DIGITA
         binding.etProfileBirthDate.addTextChangedListener(new android.text.TextWatcher() {
@@ -163,65 +163,6 @@ public class PerfilFragment extends Fragment {
         }
     }
 
-
-    private void abrirCalendario() {
-
-        java.util.Locale localePadrao = java.util.Locale.getDefault();
-        java.util.Locale.setDefault(new java.util.Locale("pt", "BR"));
-
-        // Pega a data atual para usar como base no calendário
-        final java.util.Calendar calendario = java.util.Calendar.getInstance();
-        int ano = calendario.get(java.util.Calendar.YEAR);
-        int mes = calendario.get(java.util.Calendar.MONTH);
-        int dia = calendario.get(java.util.Calendar.DAY_OF_MONTH);
-
-        // Cria o calendário nativo do Android
-        android.app.DatePickerDialog datePicker = new android.app.DatePickerDialog(requireContext(),
-                (view, anoSelecionado, mesSelecionado, diaSelecionado) -> {
-                    // Quando o usuário escolhe, formatamos para DD/MM/AAAA
-                    java.util.Calendar dataEscolhida = java.util.Calendar.getInstance();
-                    dataEscolhida.set(anoSelecionado, mesSelecionado, diaSelecionado);
-
-                    java.text.SimpleDateFormat formatoBr = new java.text.SimpleDateFormat("dd/MM/yyyy");
-                    String dataFormatada = formatoBr.format(dataEscolhida.getTime());
-
-                    // Coloca no campo de texto
-                    binding.etProfileBirthDate.setText(dataFormatada);
-
-                    // Opcional: Aqui você pode chamar a validação de alerta (como no Web)
-                    validarIdadeAlerta(dataEscolhida);
-                }, ano, mes, dia);
-
-        // Bloqueia datas futuras (equivalente ao max="hoje" do HTML)
-        datePicker.getDatePicker().setMaxDate(System.currentTimeMillis());
-
-        // Abre o calendário na tela
-        datePicker.show();
-
-        java.util.Locale.setDefault(localePadrao);
-    }
-
-
-    private void validarIdadeAlerta(java.util.Calendar dataNasc) {
-        java.util.Calendar hoje = java.util.Calendar.getInstance();
-
-        int idade = hoje.get(java.util.Calendar.YEAR) - dataNasc.get(java.util.Calendar.YEAR);
-        int diffMes = hoje.get(java.util.Calendar.MONTH) - dataNasc.get(java.util.Calendar.MONTH);
-
-        // Ajuste fino: Se o mês atual for menor, ou for o mesmo mês mas o dia ainda não chegou, tira 1 ano
-        if (diffMes < 0 || (diffMes == 0 && hoje.get(java.util.Calendar.DAY_OF_MONTH) < dataNasc.get(java.util.Calendar.DAY_OF_MONTH))) {
-            idade--;
-        }
-
-        // Lógica copiada do Web:
-        if (idade < 8) {
-            Toast.makeText(requireContext(), "⚠️ Menores de 8 anos não podem se cadastrar.", Toast.LENGTH_LONG).show();
-        } else if (idade < 12) {
-            Toast.makeText(requireContext(), "⚠️ Precisa de autorização dos responsáveis.", Toast.LENGTH_LONG).show();
-        } else if (idade < 18) {
-            Toast.makeText(requireContext(), "ℹ️ De 12 a 17 anos podem realizar procedimentos.", Toast.LENGTH_LONG).show();
-        }
-    }
 
     private void setupConfiguracoes() {
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
@@ -359,7 +300,6 @@ public class PerfilFragment extends Fragment {
                                     binding.etProfileName.setText(nome);
                                     binding.etProfileEmail.setText(email);
                                     binding.etProfilePhone.setText(telefone);
-                                    binding.etProfileBirthDate.setText(dataNascimento);
                                     binding.etProfileBirthDate.setText(dataFinal);
                                 }
                             });
@@ -384,113 +324,79 @@ public class PerfilFragment extends Fragment {
     }
 
     private void atualizarDados() {
-        // --- BLOCO 1: PEGAR E VALIDAR ---
         String nome = binding.etProfileName.getText().toString().trim();
         String telefone = binding.etProfilePhone.getText().toString().trim();
-        String dataNascTexto = binding.etProfileBirthDate.getText().toString().trim();
         String dataNascimento = binding.etProfileBirthDate.getText().toString().trim();
 
         if (nome.isEmpty() || telefone.isEmpty() || dataNascimento.isEmpty()) {
-        if (nome.isEmpty() || telefone.isEmpty() || dataNascTexto.isEmpty()) {
             Toast.makeText(requireContext(), R.string.error_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
-// --- BLOCO 2: CONVERTER A DATA ---
-// Usamos um array de 1 posição para driblar a regra do Java
-        final java.sql.Date[] dataSql = new java.sql.Date[1];
 
+        final java.sql.Date dataSql;
         try {
-            java.text.SimpleDateFormat formatoBr = new java.text.SimpleDateFormat("dd/MM/yyyy");
-            formatoBr.setLenient(false);
-            java.util.Date dataJava = formatoBr.parse(dataNascTexto);
-
-            // ---------------------------------------------------------
-            // NOVO: VALIDAÇÃO DE IDADE MÍNIMA (14 ANOS)
-            // ---------------------------------------------------------
-            java.util.Calendar hoje = java.util.Calendar.getInstance();
-            java.util.Calendar dataNasc = java.util.Calendar.getInstance();
-            dataNasc.setTime(dataJava);
-
-            int idade = hoje.get(java.util.Calendar.YEAR) - dataNasc.get(java.util.Calendar.YEAR);
-            int diffMes = hoje.get(java.util.Calendar.MONTH) - dataNasc.get(java.util.Calendar.MONTH);
-
-            // Se o mês atual for menor, ou for o mesmo mês mas o dia ainda não chegou, tira 1 ano
-            if (diffMes < 0 || (diffMes == 0 && hoje.get(java.util.Calendar.DAY_OF_MONTH) < dataNasc.get(java.util.Calendar.DAY_OF_MONTH))) {
+            dataSql = converterDataNascimento(dataNascimento);
+            Calendar hoje = Calendar.getInstance();
+            Calendar nascimento = Calendar.getInstance();
+            nascimento.setTime(dataSql);
+            int idade = hoje.get(Calendar.YEAR) - nascimento.get(Calendar.YEAR);
+            if (hoje.get(Calendar.DAY_OF_YEAR) < nascimento.get(Calendar.DAY_OF_YEAR)) {
                 idade--;
             }
-
             if (idade < 14) {
-                Toast.makeText(requireContext(), "É necessário ter no mínimo 14 anos.", Toast.LENGTH_SHORT).show();
-                return; // Aborta o método! Não vai salvar no banco.
+                Toast.makeText(requireContext(), "? necess?rio ter no m?nimo 14 anos.", Toast.LENGTH_SHORT).show();
+                return;
             }
-            // ---------------------------------------------------------
-
-            dataSql[0] = new java.sql.Date(dataJava.getTime()); // Guardamos na posição 0
-
-        } catch (java.text.ParseException e) {
-            Toast.makeText(requireContext(), "Data inválida. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
+            if (dataSql.after(new java.sql.Date(System.currentTimeMillis()))) {
+                Toast.makeText(requireContext(), "A data de nascimento n?o pode ser futura.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        } catch (ParseException e) {
+            Toast.makeText(requireContext(), "Data inv?lida. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // --- BLOCO 3: ATUALIZAR NO BANCO (A Thread) ---
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
             Connection conexao = ConexaoMySQL.conectar();
             if (conexao != null) {
                 try {
                     conexao.setAutoCommit(false);
-
-                    // 1. Atualiza a tabela usuario (Nome)
-                    PreparedStatement psU = conexao.prepareStatement("UPDATE usuario SET nome_usuario = ? WHERE id_usuario = ?");
-                    psU.setString(1, nome);
-                    psU.setInt(2, idUsuario);
-                    psU.executeUpdate();
-                    psU.close();
-
-                    PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ?, data_nascimento = ? WHERE id_usuario = ?");
-                    // 2. Atualiza a tabela modelo (Telefone e Data de Nascimento)
-                    PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ?, data_nascimento = ? WHERE id_usuario = ?");
-                    psM.setString(1, telefone);
-                    try {
-                        psM.setDate(2, converterDataNascimento(dataNascimento));
-                    } catch (ParseException e) {
-                        throw new SQLException("Data de nascimento inválida", e);
+                    try (PreparedStatement psUsuario = conexao.prepareStatement(
+                            "UPDATE usuario SET nome_usuario = ? WHERE id_usuario = ?")) {
+                        psUsuario.setString(1, nome);
+                        psUsuario.setInt(2, idUsuario);
+                        psUsuario.executeUpdate();
                     }
-                    psM.setInt(3, idUsuario);
-                    psM.setDate(2, dataSql[0]); // Acessa a posição 0 do array
-                    psM.setInt(3, idUsuario); // O ID agora é o índice 3!
-                    psM.executeUpdate();
-                    psM.close();
-
+                    try (PreparedStatement psModelo = conexao.prepareStatement(
+                            "UPDATE modelo SET telefone = ?, data_nascimento = ? WHERE id_usuario = ?")) {
+                        psModelo.setString(1, telefone);
+                        psModelo.setDate(2, dataSql);
+                        psModelo.setInt(3, idUsuario);
+                        psModelo.executeUpdate();
+                    }
                     conexao.commit();
-
-                    // Atualiza a SharedPreferences
                     if (isAdded() && getActivity() != null) {
                         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
                         preferences.edit().putString("nome_usuario", nome).apply();
-
                         requireActivity().runOnUiThread(() ->
-                                Toast.makeText(requireContext(), R.string.update_success, Toast.LENGTH_SHORT).show()
-                        );
+                                Toast.makeText(requireContext(), R.string.update_success, Toast.LENGTH_SHORT).show());
                     }
-
-                    ConexaoMySQL.fecharConexao(conexao);
                 } catch (SQLException e) {
-                    try { conexao.rollback(); } catch (SQLException ex) {}
+                    try { conexao.rollback(); } catch (SQLException ignored) { }
                     if (isAdded() && getActivity() != null) {
                         requireActivity().runOnUiThread(() ->
-                                Toast.makeText(requireContext(), "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                        );
+                                Toast.makeText(requireContext(), "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                     }
+                } finally {
+                    ConexaoMySQL.fecharConexao(conexao);
                 }
             }
-
-            // Finaliza o carregamento
             if (isAdded() && getActivity() != null) {
                 requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
             }
-        }); // Fecha o Executors
-    } // Fecha o método atualizarDados
+        });
+    }
 
     private void logout() {
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
