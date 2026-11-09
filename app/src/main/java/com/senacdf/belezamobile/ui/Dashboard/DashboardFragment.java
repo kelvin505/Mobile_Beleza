@@ -280,7 +280,8 @@ public class DashboardFragment extends Fragment {
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             try {
-                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao FROM produto p " +
+                String sql = "SELECT DISTINCT p.id_produto, p.nome_produto, p.descricao, p.imagem_anexo, pu.id_unidade " +
+                             "FROM produto p " +
                              "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
                              "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
                              "WHERE LOWER(u.nome_unidade) = LOWER(?) AND u.situacao = 'A' ORDER BY p.nome_produto ASC";
@@ -288,20 +289,61 @@ public class DashboardFragment extends Fragment {
                 ps.setString(1, selectedUnitName);
                 ResultSet rs = ps.executeQuery();
 
+                List<DashboardServico> produtosBrutos = new ArrayList<>();
+                java.util.Set<Integer> produtosComVagas = new java.util.HashSet<>();
+                int targetUnitId = -1;
+
                 while (rs.next()) {
+                    int idProd = rs.getInt("id_produto");
+                    targetUnitId = rs.getInt("id_unidade");
                     String pNome = rs.getString("nome_produto");
                     String pDesc = rs.getString("descricao");
                     if (pDesc == null || pDesc.trim().isEmpty()) {
                         pDesc = descricoes.getOrDefault(pNome.toLowerCase(), "");
                     }
-                    tempServiceList.add(new DashboardServico(
-                            rs.getInt("id_produto"),
+                    produtosBrutos.add(new DashboardServico(
+                            idProd,
                             pNome,
-                            pDesc
+                            pDesc,
+                            rs.getString("imagem_anexo"),
+                            false
                     ));
                 }
                 rs.close();
                 ps.close();
+
+                if (targetUnitId != -1) {
+                    String sqlDisp = "SELECT pu.id_produto, d.total_vagas, IFNULL(a.ocupados, 0) as ocupados " +
+                                     "FROM disponibilidade d " +
+                                     "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
+                                     "LEFT JOIN (SELECT id_disponibilidade, COUNT(*) as ocupados FROM agendamento " +
+                                     "WHERE situacao NOT IN ('Cancelado', 'Não Compareceu') GROUP BY id_disponibilidade) a " +
+                                     "ON d.id_disponibilidade = a.id_disponibilidade " +
+                                     "WHERE pu.id_unidade = ?";
+                    PreparedStatement psDisp = conexao.prepareStatement(sqlDisp);
+                    psDisp.setInt(1, targetUnitId);
+                    ResultSet rsDisp = psDisp.executeQuery();
+                    while (rsDisp.next()) {
+                        int idProd = rsDisp.getInt("id_produto");
+                        int totalVagas = rsDisp.getInt("total_vagas");
+                        boolean isVagasNull = rsDisp.wasNull();
+                        int ocupados = rsDisp.getInt("ocupados");
+
+                        if (isVagasNull || totalVagas <= 0 || (totalVagas - ocupados) > 0) {
+                            produtosComVagas.add(idProd);
+                        }
+                    }
+                    rsDisp.close();
+                    psDisp.close();
+                }
+
+                for (DashboardServico ds : produtosBrutos) {
+                    if (produtosComVagas.contains(ds.id)) {
+                        ds.disponivel = true;
+                    }
+                    tempServiceList.add(ds);
+                }
+
                 ConexaoMySQL.fecharConexao(conexao);
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -362,11 +404,15 @@ public class DashboardFragment extends Fragment {
         int id;
         String nome;
         String descricao;
+        String imagemAnexo;
+        boolean disponivel;
 
-        public DashboardServico(int id, String nome, String descricao) {
+        public DashboardServico(int id, String nome, String descricao, String imagemAnexo, boolean disponivel) {
             this.id = id;
             this.nome = nome;
             this.descricao = descricao;
+            this.imagemAnexo = imagemAnexo;
+            this.disponivel = disponivel;
         }
     }
 
@@ -428,6 +474,23 @@ public class DashboardFragment extends Fragment {
             holder.binding.tvServiceName.setText(item.nome);
             String infoText = selectedUnitName + (!item.descricao.isEmpty() ? " - " + item.descricao : "");
             holder.binding.tvServiceInfo.setText(infoText);
+
+            boolean disponivel = item.disponivel;
+            holder.binding.tvAvailabilityBadge.setText(disponivel ? "Disponível" : "Indisponível");
+            int badgeColor = disponivel ? android.graphics.Color.parseColor("#4CAF50") : android.graphics.Color.parseColor("#F44336");
+            holder.binding.tvAvailabilityBadge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(badgeColor));
+
+            String imageUrl = item.imagemAnexo;
+            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                com.bumptech.glide.Glide.with(holder.itemView.getContext())
+                        .load(imageUrl)
+                        .placeholder(R.drawable.ic_scissors)
+                        .error(R.drawable.ic_scissors)
+                        .centerCrop()
+                        .into(holder.binding.ivServiceIcon);
+            } else {
+                holder.binding.ivServiceIcon.setImageResource(R.drawable.ic_scissors);
+            }
 
             holder.itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(requireContext(), AgendamentoActivity.class);
