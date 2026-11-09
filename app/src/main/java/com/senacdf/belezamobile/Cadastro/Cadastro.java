@@ -1,6 +1,7 @@
 package com.senacdf.belezamobile.Cadastro;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -23,6 +24,7 @@ import java.util.concurrent.Executors;
 
 public class Cadastro extends AppCompatActivity {
 
+    private static final String TAG = "Cadastro";
     private ActivityCadastroBinding binding;
 
     @Override
@@ -124,6 +126,21 @@ public class Cadastro extends AppCompatActivity {
             try {
                 conexao = ConexaoMySQL.conectar();
                 if (conexao != null) {
+                    // Verificar se já existe usuário cadastrado com o mesmo e-mail
+                    String sqlCheck = "SELECT id_usuario FROM usuario WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))";
+                    PreparedStatement psCheck = conexao.prepareStatement(sqlCheck);
+                    psCheck.setString(1, email);
+                    ResultSet rsCheck = psCheck.executeQuery();
+                    if (rsCheck.next()) {
+                        rsCheck.close();
+                        psCheck.close();
+                        ConexaoMySQL.fecharConexao(conexao);
+                        mostrarMensagem("Já existe um usuário cadastrado com o e-mail informado");
+                        return;
+                    }
+                    rsCheck.close();
+                    psCheck.close();
+
                     String sqlUsuario = "INSERT INTO usuario (email, nome_usuario, senha) VALUES (?, ?, ?)";
                     String sqlModelo = "INSERT INTO modelo (id_usuario, telefone) VALUES (?, ?)";
                     
@@ -169,7 +186,12 @@ public class Cadastro extends AppCompatActivity {
 
                     } catch (SQLException e) {
                         try { if (conexao != null) conexao.rollback(); } catch (SQLException ex) {}
-                        mostrarMensagem("Erro no banco de dados: " + e.getMessage());
+                        Log.e(TAG, "Erro no banco de dados ao cadastrar usuário", e);
+                        if (e.getErrorCode() == 1062 || (e.getMessage() != null && e.getMessage().toLowerCase().contains("duplicate"))) {
+                            mostrarMensagem("Já existe um usuário cadastrado com o e-mail informado");
+                        } else {
+                            mostrarMensagem("Erro ao realizar cadastro");
+                        }
                     } finally {
                         ConexaoMySQL.fecharConexao(conexao);
                     }
@@ -178,10 +200,12 @@ public class Cadastro extends AppCompatActivity {
                     if (erro == null || erro.trim().isEmpty()) {
                         erro = "Verifique a conexão de rede ou as configurações do servidor";
                     }
-                    mostrarMensagem("Erro ao conectar ao servidor: " + erro);
+                    Log.e(TAG, "Erro ao conectar ao banco de dados: " + erro);
+                    mostrarMensagem("Erro ao conectar ao servidor. Tente novamente mais tarde.");
                 }
             } catch (Throwable e) {
-                mostrarMensagem("Erro ao cadastrar: " + e.getMessage());
+                Log.e(TAG, "Erro ao cadastrar usuário", e);
+                mostrarMensagem("Erro ao realizar cadastro");
             } finally {
                 runOnUiThread(() -> binding.btnRegister.setEnabled(true));
             }
