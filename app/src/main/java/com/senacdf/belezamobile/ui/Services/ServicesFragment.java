@@ -81,21 +81,57 @@ public class ServicesFragment extends Fragment {
             List<Servico> tempServiceList = new ArrayList<>();
             Connection conexao = ConexaoMySQL.conectar();
             if (conexao != null) {
-                String sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
                 try {
+                    String sql = "SELECT id_produto, nome_produto, descricao, imagem_anexo FROM produto ORDER BY nome_produto ASC";
                     PreparedStatement ps = conexao.prepareStatement(sql);
                     ResultSet rs = ps.executeQuery();
 
+                    List<Servico> produtosBrutos = new ArrayList<>();
+                    java.util.Set<Integer> produtosComVagas = new java.util.HashSet<>();
+
                     while (rs.next()) {
-                        tempServiceList.add(new Servico(
+                        produtosBrutos.add(new Servico(
                                 rs.getInt("id_produto"),
                                 rs.getString("nome_produto"),
-                                rs.getString("descricao")
+                                rs.getString("descricao"),
+                                rs.getString("imagem_anexo"),
+                                false
+                        ));
+                    }
+                    rs.close();
+                    ps.close();
+
+                    String sqlDisp = "SELECT pu.id_produto, d.total_vagas, IFNULL(a.ocupados, 0) as ocupados " +
+                                     "FROM disponibilidade d " +
+                                     "JOIN produto_unidade pu ON d.id_produto_unidade = pu.id_produto_unidade " +
+                                     "LEFT JOIN (SELECT id_disponibilidade, COUNT(*) as ocupados FROM agendamento " +
+                                     "WHERE situacao NOT IN ('Cancelado', 'Não Compareceu') GROUP BY id_disponibilidade) a " +
+                                     "ON d.id_disponibilidade = a.id_disponibilidade";
+                    PreparedStatement psDisp = conexao.prepareStatement(sqlDisp);
+                    ResultSet rsDisp = psDisp.executeQuery();
+                    while (rsDisp.next()) {
+                        int idProd = rsDisp.getInt("id_produto");
+                        int totalVagas = rsDisp.getInt("total_vagas");
+                        boolean isVagasNull = rsDisp.wasNull();
+                        int ocupados = rsDisp.getInt("ocupados");
+
+                        if (isVagasNull || totalVagas <= 0 || (totalVagas - ocupados) > 0) {
+                            produtosComVagas.add(idProd);
+                        }
+                    }
+                    rsDisp.close();
+                    psDisp.close();
+
+                    for (Servico s : produtosBrutos) {
+                        tempServiceList.add(new Servico(
+                                s.getId(),
+                                s.getNome(),
+                                s.getDescricao(),
+                                s.getImagemAnexo(),
+                                produtosComVagas.contains(s.getId())
                         ));
                     }
 
-                    rs.close();
-                    ps.close();
                     ConexaoMySQL.fecharConexao(conexao);
                 } catch (SQLException e) {
                     if (isAdded() && getActivity() != null) {
@@ -140,11 +176,37 @@ public class ServicesFragment extends Fragment {
             return new ViewHolder(itemBinding);
         }
 
+        private int obterIconeServico(String nome, String imagemAnexo) {
+            String nomeLower = (nome != null) ? nome.toLowerCase() : "";
+            if (nomeLower.contains("barba") || nomeLower.contains("cabelo") || nomeLower.contains("corte")) {
+                return com.senacdf.belezamobile.R.drawable.ic_scissors;
+            } else {
+                return com.senacdf.belezamobile.R.drawable.ic_person;
+            }
+        }
+
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Servico s = list.get(position);
             holder.binding.tvServiceName.setText(s.getNome());
             holder.binding.tvServiceInfo.setText(s.getDescricao());
+
+            boolean disponivel = s.isDisponivel();
+            holder.binding.tvAvailabilityBadge.setText(disponivel ? "Disponível" : "Indisponível");
+            int badgeColor = disponivel ? android.graphics.Color.parseColor("#4CAF50") : android.graphics.Color.parseColor("#F44336");
+            holder.binding.tvAvailabilityBadge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(badgeColor));
+
+            String imageUrl = s.getImagemAnexo();
+            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                com.bumptech.glide.Glide.with(holder.itemView.getContext())
+                        .load(imageUrl)
+                        .placeholder(com.senacdf.belezamobile.R.drawable.ic_scissors)
+                        .error(com.senacdf.belezamobile.R.drawable.ic_scissors)
+                        .centerCrop()
+                        .into(holder.binding.ivServiceIcon);
+            } else {
+                holder.binding.ivServiceIcon.setImageResource(obterIconeServico(s.getNome(), s.getImagemAnexo()));
+            }
         }
 
         @Override

@@ -1,7 +1,7 @@
 # Tasks
 
-- [x] Inserir título na tela de Agendamentos (`fragment_historico_agendamentos.xml`) `[x]`
-- [x] Atualizar formatação de data para `DD/MM/AAAA` em `Agendamento.java` `[x]`
-- [x] Atualizar formatação de data para `DD/MM/AAAA` em `AgendamentoDetailActivity.java` `[x]`
-- [x] Atualizar exibição de data para `DD/MM/AAAA` e manutenção de SQL `YYYY-MM-DD` em `AgendamentoActivity.java` `[x]`
+- [x] Adicionar `tvAvailabilityBadge` em `item_service.xml` `[x]`
+- [x] Atualizar modelo `Servico.java` com `disponivel` `[x]`
+- [x] Atualizar consulta SQL e adapter em `ServicesFragment.java` `[x]`
+- [x] Atualizar consulta SQL, modelo e adapter em `DashboardFragment.java` `[x]`
 - [x] Compilar projeto e verificar build bem-sucedido `[x]`

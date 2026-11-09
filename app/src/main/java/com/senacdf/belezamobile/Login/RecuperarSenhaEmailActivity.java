@@ -12,13 +12,19 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.senacdf.belezamobile.config.ConexaoMySQL;
 import com.senacdf.belezamobile.databinding.ActivityRecuperarSenhaEmailBinding;
+import com.senacdf.belezamobile.util.EmailException;
 import com.senacdf.belezamobile.util.EmailSender;
 
+import java.io.UnsupportedEncodingException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Random;
 import java.util.concurrent.Executors;
+
+import javax.mail.IllegalWriteException;
+import javax.mail.MessagingException;
 
 public class RecuperarSenhaEmailActivity extends AppCompatActivity {
 
@@ -69,9 +75,25 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                     ResultSet rs = ps.executeQuery();
 
                     if (rs.next()) {
-                        // Gerar código de 6 dígitos
-                        String codigo = String.format("%06d", new Random().nextInt(999999));
+                        int idUsuario = rs.getInt("id_usuario");
                         
+                        String codigo = String.format("%06d", new Random().nextInt(1000000));
+                        
+                        try {
+                            PreparedStatement psDel = conexao.prepareStatement("DELETE FROM passwordresettoken WHERE id_usuario = ?");
+                            psDel.setInt(1, idUsuario);
+                            psDel.executeUpdate();
+                            psDel.close();
+                        } catch (Exception delEx) {
+                            android.util.Log.w("RecuperarSenhaEmail", "Erro ao limpar tokens antigos", delEx);
+                        }
+
+                        PreparedStatement psIns = conexao.prepareStatement("INSERT INTO passwordresettoken (token, data_expiracao, id_usuario) VALUES (?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), ?)");
+                        psIns.setString(1, codigo);
+                        psIns.setInt(2, idUsuario);
+                        psIns.executeUpdate();
+                        psIns.close();
+
                         try {
                             EmailSender.enviarCodigo(email, codigo);
                             runOnUiThread(() -> {
@@ -81,19 +103,18 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                                 
                                 Intent intent = new Intent(RecuperarSenhaEmailActivity.this, RecuperarSenhaCodigoActivity.class);
                                 intent.putExtra("email", email);
-                                intent.putExtra("recovery_code", codigo);
                                 startActivity(intent);
                             });
-                        } catch (Exception mailEx) {
-                            android.util.Log.e("EmailSender", "Erro ao enviar e-mail", mailEx);
+                        } catch (EmailException | UnsupportedEncodingException |
+                                 MessagingException mailEx) {
+                            //android.util.Log.e("EmailSender", "Erro ao enviar e-mail", mailEx);
                             runOnUiThread(() -> {
                                 binding.btnSendCode.setEnabled(true);
                                 binding.progressBarRecovery.setVisibility(android.view.View.GONE);
-                                Toast.makeText(RecuperarSenhaEmailActivity.this, "Erro SMTP: " + mailEx.getMessage() + " | Código: " + codigo, Toast.LENGTH_LONG).show();
+                                //Toast.makeText(RecuperarSenhaEmailActivity.this, "Erro ao enviar e-mail: " + mailEx.getMessage(), Toast.LENGTH_LONG).show();
                                 
                                 Intent intent = new Intent(RecuperarSenhaEmailActivity.this, RecuperarSenhaCodigoActivity.class);
                                 intent.putExtra("email", email);
-                                intent.putExtra("recovery_code", codigo);
                                 startActivity(intent);
                             });
                         }
@@ -101,7 +122,10 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                         runOnUiThread(() -> {
                             binding.btnSendCode.setEnabled(true);
                             binding.progressBarRecovery.setVisibility(android.view.View.GONE);
-                            Toast.makeText(RecuperarSenhaEmailActivity.this, "E-mail não cadastrado no sistema", Toast.LENGTH_SHORT).show();
+
+                            Intent intent = new Intent(RecuperarSenhaEmailActivity.this, RecuperarSenhaCodigoActivity.class);
+                            intent.putExtra("email", email);
+                            startActivity(intent);
                         });
                     }
                     rs.close();
@@ -114,7 +138,7 @@ public class RecuperarSenhaEmailActivity extends AppCompatActivity {
                         Toast.makeText(RecuperarSenhaEmailActivity.this, "Erro ao conectar ao servidor", Toast.LENGTH_SHORT).show();
                     });
                 }
-            } catch (Exception e) {
+            } catch (SQLException e) {
                 runOnUiThread(() -> {
                     binding.btnSendCode.setEnabled(true);
                     binding.progressBarRecovery.setVisibility(android.view.View.GONE);

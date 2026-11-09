@@ -77,6 +77,43 @@ public class PerfilFragment extends Fragment {
 
         binding.swipeRefreshPerfil.setOnRefreshListener(() -> carregarDadosUsuario());
 
+
+        // 1. CONFIGURA O CLIQUE NO ÍCONE DE CALENDÁRIO
+        binding.etProfileBirthDateLayout.setEndIconOnClickListener(v -> abrirCalendario());
+
+// 2. CONFIGURA A MÁSCARA ENQUANTO DIGITA
+        binding.etProfileBirthDate.addTextChangedListener(new android.text.TextWatcher() {
+            private boolean isUpdating = false;
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (isUpdating) return;
+
+                isUpdating = true;
+                String str = s.toString().replaceAll("[^0-9]", ""); // Pega só os números
+
+                String formatted = "";
+                if (str.length() > 0) {
+                    formatted += str.substring(0, Math.min(2, str.length()));
+                    if (str.length() > 2) {
+                        formatted += "/" + str.substring(2, Math.min(4, str.length()));
+                    }
+                    if (str.length() > 4) {
+                        formatted += "/" + str.substring(4, Math.min(8, str.length()));
+                    }
+                }
+
+                binding.etProfileBirthDate.setText(formatted);
+                binding.etProfileBirthDate.setSelection(formatted.length()); // Coloca o cursor no final
+                isUpdating = false;
+            }
+        });
+
         setupConfiguracoes();
     }
 
@@ -126,6 +163,66 @@ public class PerfilFragment extends Fragment {
         }
     }
 
+
+    private void abrirCalendario() {
+
+        java.util.Locale localePadrao = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(new java.util.Locale("pt", "BR"));
+
+        // Pega a data atual para usar como base no calendário
+        final java.util.Calendar calendario = java.util.Calendar.getInstance();
+        int ano = calendario.get(java.util.Calendar.YEAR);
+        int mes = calendario.get(java.util.Calendar.MONTH);
+        int dia = calendario.get(java.util.Calendar.DAY_OF_MONTH);
+
+        // Cria o calendário nativo do Android
+        android.app.DatePickerDialog datePicker = new android.app.DatePickerDialog(requireContext(),
+                (view, anoSelecionado, mesSelecionado, diaSelecionado) -> {
+                    // Quando o usuário escolhe, formatamos para DD/MM/AAAA
+                    java.util.Calendar dataEscolhida = java.util.Calendar.getInstance();
+                    dataEscolhida.set(anoSelecionado, mesSelecionado, diaSelecionado);
+
+                    java.text.SimpleDateFormat formatoBr = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                    String dataFormatada = formatoBr.format(dataEscolhida.getTime());
+
+                    // Coloca no campo de texto
+                    binding.etProfileBirthDate.setText(dataFormatada);
+
+                    // Opcional: Aqui você pode chamar a validação de alerta (como no Web)
+                    validarIdadeAlerta(dataEscolhida);
+                }, ano, mes, dia);
+
+        // Bloqueia datas futuras (equivalente ao max="hoje" do HTML)
+        datePicker.getDatePicker().setMaxDate(System.currentTimeMillis());
+
+        // Abre o calendário na tela
+        datePicker.show();
+
+        java.util.Locale.setDefault(localePadrao);
+    }
+
+
+    private void validarIdadeAlerta(java.util.Calendar dataNasc) {
+        java.util.Calendar hoje = java.util.Calendar.getInstance();
+
+        int idade = hoje.get(java.util.Calendar.YEAR) - dataNasc.get(java.util.Calendar.YEAR);
+        int diffMes = hoje.get(java.util.Calendar.MONTH) - dataNasc.get(java.util.Calendar.MONTH);
+
+        // Ajuste fino: Se o mês atual for menor, ou for o mesmo mês mas o dia ainda não chegou, tira 1 ano
+        if (diffMes < 0 || (diffMes == 0 && hoje.get(java.util.Calendar.DAY_OF_MONTH) < dataNasc.get(java.util.Calendar.DAY_OF_MONTH))) {
+            idade--;
+        }
+
+        // Lógica copiada do Web:
+        if (idade < 8) {
+            Toast.makeText(requireContext(), "⚠️ Menores de 8 anos não podem se cadastrar.", Toast.LENGTH_LONG).show();
+        } else if (idade < 12) {
+            Toast.makeText(requireContext(), "⚠️ Precisa de autorização dos responsáveis.", Toast.LENGTH_LONG).show();
+        } else if (idade < 18) {
+            Toast.makeText(requireContext(), "ℹ️ De 12 a 17 anos podem realizar procedimentos.", Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void setupConfiguracoes() {
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
 
@@ -148,27 +245,31 @@ public class PerfilFragment extends Fragment {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(50, 40, 50, 10);
 
-        final EditText etCurrentPass = new EditText(requireContext());
-        etCurrentPass.setHint(R.string.hint_current_password);
-        etCurrentPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        layout.addView(etCurrentPass);
+        View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_alterar_senha, null);
+        com.google.android.material.textfield.TextInputEditText etCurrentPass = view.findViewById(R.id.etCurrentPassword);
+        com.google.android.material.textfield.TextInputEditText etNewPass = view.findViewById(R.id.etNewPassword);
+        android.widget.Button btnCancel = view.findViewById(R.id.btnCancel);
+        android.widget.Button btnConfirm = view.findViewById(R.id.btnConfirm);
 
-        final EditText etNewPass = new EditText(requireContext());
-        etNewPass.setHint(R.string.hint_new_password);
-        etNewPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        layout.addView(etNewPass);
+        builder.setView(view);
+        AlertDialog dialog = builder.create();
 
-        builder.setView(layout);
-
-        builder.setPositiveButton(R.string.btn_confirm, (dialog, which) -> {
-            String currentPass = etCurrentPass.getText().toString();
-            String newPass = etNewPass.getText().toString();
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnConfirm.setOnClickListener(v -> {
+            String currentPass = etCurrentPass.getText() != null ? etCurrentPass.getText().toString().trim() : "";
+            String newPass = etNewPass.getText() != null ? etNewPass.getText().toString().trim() : "";
             if (!currentPass.isEmpty() && !newPass.isEmpty()) {
+                dialog.dismiss();
                 validarEAlterarSenha(currentPass, newPass);
+            } else {
+                Toast.makeText(requireContext(), R.string.error_empty_fields, Toast.LENGTH_SHORT).show();
             }
         });
-        builder.setNegativeButton(R.string.btn_cancel, null);
-        builder.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+        dialog.show();
     }
 
     private void validarEAlterarSenha(String currentPass, String newPass) {
@@ -241,6 +342,17 @@ public class PerfilFragment extends Fragment {
                         String email = resultSet.getString(2);
                         String telefone = resultSet.getString(3);
                         String dataNascimento = formatarDataNascimento(resultSet.getString(4));
+                        java.sql.Date dataNascBanco = resultSet.getDate(4); // Pega o índice 4 do SELECT
+                        String dataNascFormatada = "";
+
+                        if (dataNascBanco != null) {
+                            // Converte do formato do banco (AAAA-MM-DD) para o formato brasileiro (DD/MM/AAAA)
+                            java.text.SimpleDateFormat formatoBr = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                            dataNascFormatada = formatoBr.format(dataNascBanco);
+                        }
+
+                        final String dataFinal = dataNascFormatada;
+
                         if (isAdded() && getActivity() != null) {
                             requireActivity().runOnUiThread(() -> {
                                 if (binding != null) {
@@ -248,6 +360,7 @@ public class PerfilFragment extends Fragment {
                                     binding.etProfileEmail.setText(email);
                                     binding.etProfilePhone.setText(telefone);
                                     binding.etProfileBirthDate.setText(dataNascimento);
+                                    binding.etProfileBirthDate.setText(dataFinal);
                                 }
                             });
                         }
@@ -271,15 +384,55 @@ public class PerfilFragment extends Fragment {
     }
 
     private void atualizarDados() {
+        // --- BLOCO 1: PEGAR E VALIDAR ---
         String nome = binding.etProfileName.getText().toString().trim();
         String telefone = binding.etProfilePhone.getText().toString().trim();
+        String dataNascTexto = binding.etProfileBirthDate.getText().toString().trim();
         String dataNascimento = binding.etProfileBirthDate.getText().toString().trim();
 
         if (nome.isEmpty() || telefone.isEmpty() || dataNascimento.isEmpty()) {
+        if (nome.isEmpty() || telefone.isEmpty() || dataNascTexto.isEmpty()) {
             Toast.makeText(requireContext(), R.string.error_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
+// --- BLOCO 2: CONVERTER A DATA ---
+// Usamos um array de 1 posição para driblar a regra do Java
+        final java.sql.Date[] dataSql = new java.sql.Date[1];
 
+        try {
+            java.text.SimpleDateFormat formatoBr = new java.text.SimpleDateFormat("dd/MM/yyyy");
+            formatoBr.setLenient(false);
+            java.util.Date dataJava = formatoBr.parse(dataNascTexto);
+
+            // ---------------------------------------------------------
+            // NOVO: VALIDAÇÃO DE IDADE MÍNIMA (14 ANOS)
+            // ---------------------------------------------------------
+            java.util.Calendar hoje = java.util.Calendar.getInstance();
+            java.util.Calendar dataNasc = java.util.Calendar.getInstance();
+            dataNasc.setTime(dataJava);
+
+            int idade = hoje.get(java.util.Calendar.YEAR) - dataNasc.get(java.util.Calendar.YEAR);
+            int diffMes = hoje.get(java.util.Calendar.MONTH) - dataNasc.get(java.util.Calendar.MONTH);
+
+            // Se o mês atual for menor, ou for o mesmo mês mas o dia ainda não chegou, tira 1 ano
+            if (diffMes < 0 || (diffMes == 0 && hoje.get(java.util.Calendar.DAY_OF_MONTH) < dataNasc.get(java.util.Calendar.DAY_OF_MONTH))) {
+                idade--;
+            }
+
+            if (idade < 14) {
+                Toast.makeText(requireContext(), "É necessário ter no mínimo 14 anos.", Toast.LENGTH_SHORT).show();
+                return; // Aborta o método! Não vai salvar no banco.
+            }
+            // ---------------------------------------------------------
+
+            dataSql[0] = new java.sql.Date(dataJava.getTime()); // Guardamos na posição 0
+
+        } catch (java.text.ParseException e) {
+            Toast.makeText(requireContext(), "Data inválida. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // --- BLOCO 3: ATUALIZAR NO BANCO (A Thread) ---
         mostrarCarregamento(true);
         Executors.newSingleThreadExecutor().execute(() -> {
             Connection conexao = ConexaoMySQL.conectar();
@@ -287,12 +440,15 @@ public class PerfilFragment extends Fragment {
                 try {
                     conexao.setAutoCommit(false);
 
+                    // 1. Atualiza a tabela usuario (Nome)
                     PreparedStatement psU = conexao.prepareStatement("UPDATE usuario SET nome_usuario = ? WHERE id_usuario = ?");
                     psU.setString(1, nome);
                     psU.setInt(2, idUsuario);
                     psU.executeUpdate();
                     psU.close();
 
+                    PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ?, data_nascimento = ? WHERE id_usuario = ?");
+                    // 2. Atualiza a tabela modelo (Telefone e Data de Nascimento)
                     PreparedStatement psM = conexao.prepareStatement("UPDATE modelo SET telefone = ?, data_nascimento = ? WHERE id_usuario = ?");
                     psM.setString(1, telefone);
                     try {
@@ -301,17 +457,20 @@ public class PerfilFragment extends Fragment {
                         throw new SQLException("Data de nascimento inválida", e);
                     }
                     psM.setInt(3, idUsuario);
+                    psM.setDate(2, dataSql[0]); // Acessa a posição 0 do array
+                    psM.setInt(3, idUsuario); // O ID agora é o índice 3!
                     psM.executeUpdate();
                     psM.close();
 
                     conexao.commit();
 
+                    // Atualiza a SharedPreferences
                     if (isAdded() && getActivity() != null) {
                         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
                         preferences.edit().putString("nome_usuario", nome).apply();
 
                         requireActivity().runOnUiThread(() ->
-                            Toast.makeText(requireContext(), R.string.update_success, Toast.LENGTH_SHORT).show()
+                                Toast.makeText(requireContext(), R.string.update_success, Toast.LENGTH_SHORT).show()
                         );
                     }
 
@@ -320,16 +479,18 @@ public class PerfilFragment extends Fragment {
                     try { conexao.rollback(); } catch (SQLException ex) {}
                     if (isAdded() && getActivity() != null) {
                         requireActivity().runOnUiThread(() ->
-                            Toast.makeText(requireContext(), "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(requireContext(), "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_SHORT).show()
                         );
                     }
                 }
             }
+
+            // Finaliza o carregamento
             if (isAdded() && getActivity() != null) {
                 requireActivity().runOnUiThread(() -> mostrarCarregamento(false));
             }
-        });
-    }
+        }); // Fecha o Executors
+    } // Fecha o método atualizarDados
 
     private void logout() {
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
