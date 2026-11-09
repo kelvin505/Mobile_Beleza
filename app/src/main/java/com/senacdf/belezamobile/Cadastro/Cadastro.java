@@ -2,6 +2,9 @@ package com.senacdf.belezamobile.Cadastro;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.app.DatePickerDialog;
+import android.content.res.Configuration;
+import android.view.ContextThemeWrapper;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -11,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.senacdf.belezamobile.config.ConexaoMySQL;
+import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.ActivityCadastroBinding;
 
 import org.mindrot.jbcrypt.BCrypt;
@@ -20,6 +24,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Calendar;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 public class Cadastro extends AppCompatActivity {
@@ -41,6 +47,7 @@ public class Cadastro extends AppCompatActivity {
         });
 
         binding.btnRegister.setOnClickListener(v -> cadastrarUsuario());
+        binding.etDataNascimento.setOnClickListener(v -> selecionarDataNascimento());
 
         binding.tvBackToLogin.setOnClickListener(v -> finish());
 
@@ -82,18 +89,35 @@ public class Cadastro extends AppCompatActivity {
         });
     }
 
+    private void selecionarDataNascimento() {
+        Calendar hoje = Calendar.getInstance();
+        Locale localeAnterior = Locale.getDefault();
+        Locale.setDefault(new Locale("pt", "BR"));
+        Configuration configuration = new Configuration(getResources().getConfiguration());
+        configuration.setLocale(new Locale("pt", "BR"));
+        ContextThemeWrapper contextoPtBr = new ContextThemeWrapper(this, R.style.Theme_SenacBeleza);
+        contextoPtBr.applyOverrideConfiguration(configuration);
+        DatePickerDialog seletor = new DatePickerDialog(contextoPtBr, (view, year, month, day) -> {
+            binding.etDataNascimento.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d", day, month + 1, year));
+        }, hoje.get(Calendar.YEAR), hoje.get(Calendar.MONTH), hoje.get(Calendar.DAY_OF_MONTH));
+        seletor.getDatePicker().setMaxDate(hoje.getTimeInMillis());
+        seletor.setOnDismissListener(dialog -> Locale.setDefault(localeAnterior));
+        seletor.show();
+    }
+
     private void cadastrarUsuario() {
         if (binding.etNome.getText() == null || binding.etEmailRegister.getText() == null ||
             binding.etPhone.getText() == null || binding.etPasswordRegister.getText() == null ||
-            binding.etConfirmPassword.getText() == null) return;
+            binding.etConfirmPassword.getText() == null || binding.etDataNascimento.getText() == null) return;
 
         String nome = binding.etNome.getText().toString().trim();
         String email = binding.etEmailRegister.getText().toString().trim();
         String telefone = binding.etPhone.getText().toString().trim();
         String senha = binding.etPasswordRegister.getText().toString().trim();
         String confirmarSenha = binding.etConfirmPassword.getText().toString().trim();
+        String dataNascimento = binding.etDataNascimento.getText().toString().trim();
 
-        if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || senha.isEmpty() || confirmarSenha.isEmpty()) {
+        if (nome.isEmpty() || email.isEmpty() || telefone.isEmpty() || dataNascimento.isEmpty() || senha.isEmpty() || confirmarSenha.isEmpty()) {
             Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -142,7 +166,7 @@ public class Cadastro extends AppCompatActivity {
                     psCheck.close();
 
                     String sqlUsuario = "INSERT INTO usuario (email, nome_usuario, senha) VALUES (?, ?, ?)";
-                    String sqlModelo = "INSERT INTO modelo (id_usuario, telefone) VALUES (?, ?)";
+                    String sqlModelo = "INSERT INTO modelo (id_usuario, telefone, data_nascimento) VALUES (?, ?, ?)";
                     
                     try {
                         conexao.setAutoCommit(false); // Transação
@@ -167,6 +191,9 @@ public class Cadastro extends AppCompatActivity {
                                 PreparedStatement psModelo = conexao.prepareStatement(sqlModelo);
                                 psModelo.setInt(1, idUsuario);
                                 psModelo.setString(2, telefone);
+                                String[] partesData = dataNascimento.split("/");
+                                psModelo.setDate(3, java.sql.Date.valueOf(String.format(Locale.ROOT, "%04d-%02d-%02d",
+                                        Integer.parseInt(partesData[2]), Integer.parseInt(partesData[1]), Integer.parseInt(partesData[0]))));
                                 psModelo.executeUpdate();
                                 psModelo.close();
                                 
