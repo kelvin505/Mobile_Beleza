@@ -73,6 +73,7 @@ public class PerfilFragment extends Fragment {
 
         binding.btnSaveProfile.setOnClickListener(v -> atualizarDados());
         binding.etProfileBirthDate.setOnClickListener(v -> selecionarDataNascimento());
+        binding.tvChangePassword.setOnClickListener(v -> showAlterarSenhaDialog());
         binding.btnLogout.setOnClickListener(v -> logout());
 
         binding.swipeRefreshPerfil.setOnRefreshListener(() -> carregarDadosUsuario());
@@ -114,7 +115,6 @@ public class PerfilFragment extends Fragment {
             }
         });
 
-        setupConfiguracoes();
     }
 
     private void selecionarDataNascimento() {
@@ -163,20 +163,6 @@ public class PerfilFragment extends Fragment {
         }
     }
 
-
-    private void setupConfiguracoes() {
-        SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-
-        // Notificações
-        boolean notifications = preferences.getBoolean("notifications", true);
-        binding.switchNotifications.setChecked(notifications);
-        binding.switchNotifications.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            preferences.edit().putBoolean("notifications", isChecked).apply();
-        });
-
-        // Alterar Senha
-        binding.tvChangePassword.setOnClickListener(v -> showAlterarSenhaDialog());
-    }
 
     private void showAlterarSenhaDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
