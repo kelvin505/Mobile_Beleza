@@ -105,6 +105,16 @@
                     android:textColor="@color/black"
                     android:textStyle="bold" />
 
+                <Button
+                    android:id="@+id/btnResendCode"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/btn_resend_code"
+                    android:textColor="@color/senac_laranja"
+                    android:textStyle="bold" />
+
                 <ProgressBar
                     android:id="@+id/progressBarCode"
                     android:layout_width="wrap_content"

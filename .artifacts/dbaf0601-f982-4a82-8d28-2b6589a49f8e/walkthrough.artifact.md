@@ -1,19 +1,21 @@
-# Walkthrough - Exibição do Próximo Agendamento na Tela Principal
+# Walkthrough - Botão "Reenviar Código" com Cooldown de 3 Minutos
 
-Atualização da seção de compromissos na tela principal (`DashboardFragment`) para exibir exclusivamente o próximo agendamento mais próximo e futuro.
+Implementação do botão funcional de reenvio de código na tela de verificação (`RecuperarSenhaCodigoActivity`), acompanhado de um temporizador de contagem regressiva de 3 minutos para evitar envios excessivos.
 
 ## Mudanças Realizadas
 
-### 1. Alteração de Título
-- **[fragment_dashboard.xml](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/res/layout/fragment_dashboard.xml)**:
-  - O título da seção foi alterado de `"Seus Agendamentos"` para `"Próximo Agendamento"`.
+### 1. Layout e Recursos
+- **[activity_recuperar_senha_codigo.xml](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/res/layout/activity_recuperar_senha_codigo.xml)**:
+  - Adicionado o botão `btnResendCode` logo abaixo do botão de verificar código.
+- **[strings.xml](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/res/values/strings.xml)**:
+  - Adicionada a string `btn_resend_code` ("Reenviar Código").
 
-### 2. Lógica de Consulta SQL
-- **[DashboardFragment.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/ui/Dashboard/DashboardFragment.java)**:
-  - Atualizada a query SQL para filtrar agendamentos pendentes onde a data e hora completa são maiores ou iguais ao momento atual (`CONCAT(h.data_disponibilidade, ' ', h.hora_inicio) >= NOW()`).
-  - Ordenação ascendente (`ORDER BY ... ASC`) com limite de 1 (`LIMIT 1`), garantindo que **apenas o único compromisso mais próximo** seja exibido, desaparecendo automaticamente após o seu horário de vencimento.
+### 2. Lógica Backend e Cooldown
+- **[RecuperarSenhaCodigoActivity.java](file:///C:/Users/kelvin51837106/Videos/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Login/RecuperarSenhaCodigoActivity.java)**:
+  - Implementado `CountDownTimer` de 3 minutos (180.000 ms) que desabilita o botão e exibe o tempo restante no formato `(MM:SS)`.
+  - Configurado o clique do botão `btnResendCode` para gerar um novo token de 6 dígitos no banco MySQL (`passwordresettoken`) e disparar o e-mail real via `EmailSender`.
 
 ## Resultados da Verificação
 
 ### Testes Automatizados
-- O projeto foi compilado com sucesso utilizando `gradle_build` (`app:assembleDebug`), confirmando a integridade da consulta e ausência de erros de compilação.
+- O projeto foi compilado com sucesso utilizando `gradle_build` (`app:assembleDebug`), confirmando ausência de erros de compilação.

@@ -2,6 +2,7 @@ package com.senacdf.belezamobile.Login;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.view.View;
 import android.widget.Toast;
 
@@ -12,17 +13,22 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.senacdf.belezamobile.config.ConexaoMySQL;
+import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.ActivityRecuperarSenhaCodigoBinding;
+import com.senacdf.belezamobile.util.EmailSender;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Locale;
+import java.util.Random;
 import java.util.concurrent.Executors;
 
 public class RecuperarSenhaCodigoActivity extends AppCompatActivity {
 
     private ActivityRecuperarSenhaCodigoBinding binding;
     private String email;
+    private CountDownTimer countDownTimer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +47,120 @@ public class RecuperarSenhaCodigoActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnVerifyCode.setOnClickListener(v -> verificarCodigo());
+        binding.btnResendCode.setOnClickListener(v -> reenviarCodigo());
+
+        iniciarContadorCooldown();
+    }
+
+    private void iniciarContadorCooldown() {
+        binding.btnResendCode.setEnabled(false);
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
+
+        // 3 minutos = 180.000 ms
+        countDownTimer = new CountDownTimer(180000, 1000) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                long minutes = (millisUntilFinished / 1000) / 60;
+                long seconds = (millisUntilFinished / 1000) % 60;
+                String timeFormatted = String.format(Locale.getDefault(), "Reenviar Código (%02d:%02d)", minutes, seconds);
+                binding.btnResendCode.setText(timeFormatted);
+            }
+
+            @Override
+            public void onFinish() {
+                binding.btnResendCode.setEnabled(true);
+                binding.btnResendCode.setText(getString(R.string.btn_resend_code));
+            }
+        }.start();
+    }
+
+    private void reenviarCodigo() {
+        if (email == null || email.isEmpty()) {
+            Toast.makeText(this, "E-mail não identificado", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        binding.btnResendCode.setEnabled(false);
+        Toast.makeText(this, "Enviando novo código...", Toast.LENGTH_SHORT).show();
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            Connection conexao = null;
+            try {
+                conexao = ConexaoMySQL.conectar();
+                if (conexao != null) {
+                    PreparedStatement ps = conexao.prepareStatement("SELECT id_usuario FROM usuario WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))");
+                    ps.setString(1, email);
+                    ResultSet rs = ps.executeQuery();
+
+                    if (rs.next()) {
+                        int idUsuario = rs.getInt("id_usuario");
+                        String novoCodigo = String.format(Locale.getDefault(), "%06d", new Random().nextInt(1000000));
+
+                        try {
+                            PreparedStatement psDel = conexao.prepareStatement("DELETE FROM passwordresettoken WHERE id_usuario = ?");
+                            psDel.setInt(1, idUsuario);
+                            psDel.executeUpdate();
+                            psDel.close();
+                        } catch (Exception ignored) {}
+
+                        PreparedStatement psIns = conexao.prepareStatement("INSERT INTO passwordresettoken (token, data_expiracao, id_usuario) VALUES (?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), ?)");
+                        psIns.setString(1, novoCodigo);
+                        psIns.setInt(2, idUsuario);
+                        psIns.executeUpdate();
+                        psIns.close();
+
+                        try {
+                            EmailSender.enviarCodigo(email, novoCodigo);
+                            runOnUiThread(() -> {
+                                Toast.makeText(RecuperarSenhaCodigoActivity.this, "Novo código enviado com sucesso!", Toast.LENGTH_LONG).show();
+                                iniciarContadorCooldown();
+                            });
+                        } catch (Exception mailEx) {
+                            runOnUiThread(() -> {
+                                Toast.makeText(RecuperarSenhaCodigoActivity.this, "Erro ao enviar e-mail: " + mailEx.getMessage(), Toast.LENGTH_LONG).show();
+                                binding.btnResendCode.setEnabled(true);
+                                binding.btnResendCode.setText("Reenviar Código");
+                            });
+                        }
+                    } else {
+                        runOnUiThread(() -> {
+                            Toast.makeText(RecuperarSenhaCodigoActivity.this, "E-mail não encontrado", Toast.LENGTH_SHORT).show();
+                            binding.btnResendCode.setEnabled(true);
+                            binding.btnResendCode.setText("Reenviar Código");
+                        });
+                    }
+                    rs.close();
+                    ps.close();
+                    ConexaoMySQL.fecharConexao(conexao);
+                } else {
+                    runOnUiThread(() -> {
+                        Toast.makeText(RecuperarSenhaCodigoActivity.this, "Erro ao conectar ao servidor", Toast.LENGTH_SHORT).show();
+                        binding.btnResendCode.setEnabled(true);
+                        binding.btnResendCode.setText("Reenviar Código");
+                    });
+                }
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    Toast.makeText(RecuperarSenhaCodigoActivity.this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    binding.btnResendCode.setEnabled(true);
+                    binding.btnResendCode.setText("Reenviar Código");
+                });
+            } finally {
+                if (conexao != null) {
+                    ConexaoMySQL.fecharConexao(conexao);
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
     }
 
     private void verificarCodigo() {
@@ -84,7 +204,6 @@ public class RecuperarSenhaCodigoActivity extends AppCompatActivity {
                         boolean isValido = rs.getBoolean("is_valido");
 
                         if (isValido) {
-                            // Código válido e dentro dos 10 minutos
                             try {
                                 PreparedStatement psDel = conexao.prepareStatement("DELETE FROM passwordresettoken WHERE id_usuario = ?");
                                 psDel.setInt(1, idUsuario);
@@ -105,7 +224,6 @@ public class RecuperarSenhaCodigoActivity extends AppCompatActivity {
                                 finish();
                             });
                         } else {
-                            // Código encontrado porém expirado
                             runOnUiThread(() -> {
                                 binding.btnVerifyCode.setEnabled(true);
                                 binding.progressBarCode.setVisibility(View.GONE);
@@ -113,7 +231,6 @@ public class RecuperarSenhaCodigoActivity extends AppCompatActivity {
                             });
                         }
                     } else {
-                        // Código incorreto
                         runOnUiThread(() -> {
                             binding.btnVerifyCode.setEnabled(true);
                             binding.progressBarCode.setVisibility(View.GONE);

@@ -47,6 +47,7 @@
     <string name="hint_confirm_new_password">Confirmar Nova Senha</string>
     <string name="btn_send_code">Enviar Código</string>
     <string name="btn_verify_code">Verificar Código</string>
+    <string name="btn_resend_code">Reenviar Código</string>
     <string name="btn_reset_password">Redefinir Senha</string>
     <string name="text_back_to_login">Voltar para o Login</string>
 
