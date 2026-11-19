@@ -36,6 +36,9 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+
 public class AdminActivity extends AppCompatActivity {
 
     private ActivityAdminBinding binding;
@@ -58,6 +61,8 @@ public class AdminActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        // ✅ O BINDING PRECISA SER CRIADO PRIMEIRO
         binding = ActivityAdminBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -72,7 +77,26 @@ public class AdminActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Configurar Navegação Admin Extra (Atalhos para outras páginas de gestão)
+        // ✅ AGORA SIM, O BINDING EXISTE E PODEMOS CONFIGURAR OS CLIQUES
+
+        // Chame isso no onCreate, logo após configurar os cliques
+        aplicarMascaraHora(binding.etAdminTime);
+
+        binding.etAdminTime.setOnClickListener(v -> {
+            Calendar mcurrentTime = Calendar.getInstance();
+            int hour = mcurrentTime.get(Calendar.HOUR_OF_DAY);
+            int minute = mcurrentTime.get(Calendar.MINUTE);
+
+            android.app.TimePickerDialog mTimePicker;
+            mTimePicker = new android.app.TimePickerDialog(this, (timePicker, selectedHour, selectedMinute) -> {
+                binding.etAdminTime.setText(String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute));
+            }, hour, minute, true); // true = formato 24 horas
+
+            mTimePicker.setTitle("Selecione a hora de início");
+            mTimePicker.show();
+        });
+
+        // Configurar Navegação Admin Extra
         binding.btnManageServices.setOnClickListener(v -> {
             startActivity(new Intent(this, ManageServicesActivity.class));
         });
@@ -109,9 +133,56 @@ public class AdminActivity extends AppCompatActivity {
         });
     }
 
+    private void aplicarMascaraHora(android.widget.EditText editText) {
+        editText.addTextChangedListener(new android.text.TextWatcher() {
+            private boolean isUpdating = false;
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (isUpdating) return;
+
+                isUpdating = true;
+
+                // Pega apenas os números
+                String str = s.toString().replaceAll("[^0-9]", "");
+
+                // Limita a 4 números (HHmm)
+                if (str.length() > 4) {
+                    str = str.substring(0, 4);
+                }
+
+                String formatada = "";
+                if (str.length() > 0) {
+                    // Pega as duas primeiras horas
+                    formatada += str.substring(0, Math.min(2, str.length()));
+                    // Se tiver mais de 2 números, adiciona os dois pontos e os minutos
+                    if (str.length() > 2) {
+                        formatada += ":" + str.substring(2, Math.min(4, str.length()));
+                    }
+                }
+
+                editText.setText(formatada);
+                // Coloca o cursor no final da digitação
+                editText.setSelection(formatada.length());
+
+                isUpdating = false;
+            }
+        });
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        // Se o calendário ficou no passado, reseta para hoje
+        if (calendar.before(Calendar.getInstance())) {
+            calendar = Calendar.getInstance();
+        }
         carregarFiltros();
         if (selectedDateStr != null) {
             carregarDadosData(selectedDateStr);
@@ -169,11 +240,27 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void showDatePicker() {
-        new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-            selectedDateStr = String.format(Locale.getDefault(), "%04d-%02d-%02d", year, month + 1, dayOfMonth);
-            binding.etAdminDate.setText(selectedDateStr);
-            carregarDadosData(selectedDateStr);
-        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+
+        Calendar hoje = Calendar.getInstance();
+        if (calendar.before(hoje)) {
+            calendar = Calendar.getInstance();
+        }
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    selectedDateStr = String.format(Locale.getDefault(), "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                    binding.etAdminDate.setText(selectedDateStr);
+                    carregarDadosData(selectedDateStr);
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+
+        dialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+
+        dialog.show();
     }
 
     private void carregarDadosData(String data) {
@@ -220,8 +307,10 @@ public class AdminActivity extends AppCompatActivity {
             Toast.makeText(this, "Selecione uma data no calendário", Toast.LENGTH_SHORT).show();
             return;
         }
+
         if (binding.spAdminUnidade.getSelectedItem() == null || binding.spAdminProduto.getSelectedItem() == null) return;
-        
+        if (binding.spAdminUnidade.getSelectedItem() == null || binding.spAdminProduto.getSelectedItem() == null) return;
+
         int idUnidade = ((GenericModel) binding.spAdminUnidade.getSelectedItem()).getId();
         int idProduto = ((GenericModel) binding.spAdminProduto.getSelectedItem()).getId();
         String timeStart = binding.etAdminTime.getText().toString().trim();
@@ -232,6 +321,52 @@ public class AdminActivity extends AppCompatActivity {
              Toast.makeText(this, "Preencha hora início e vagas para cadastrar", Toast.LENGTH_SHORT).show();
              return;
         }
+
+        // 1. Valida se a HORA INÍCIO é real (impede 99:99)
+        SimpleDateFormat sdfHora = new SimpleDateFormat("HH:mm", Locale.ROOT);
+        sdfHora.setLenient(false);
+        try {
+            sdfHora.parse(timeStart);
+        } catch (ParseException e) {
+            Toast.makeText(this, "Hora de início inválida.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 2. Converte a Duração (ex: 30) para a Hora Fim (ex: 09:30)
+        if (!timeEnd.isEmpty()) {
+            try {
+                int duracaoMinutos = Integer.parseInt(timeEnd);
+                java.util.Date dataInicio = sdfHora.parse(timeStart);
+
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(dataInicio);
+                cal.add(Calendar.MINUTE, duracaoMinutos);
+
+                timeEnd = sdfHora.format(cal.getTime()); // Agora timeEnd vira "09:30"
+            } catch (Exception e) {
+                Toast.makeText(this, "Duração inválida. Digite apenas números inteiros.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+
+        // 3. Valida se DATA + HORA estão no passado
+        try {
+            String dataHoraStr = selectedDateStr + " " + timeStart;
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT);
+            sdf.setLenient(false);
+
+            java.util.Date dataHoraEscolhida = sdf.parse(dataHoraStr);
+            java.util.Date agora = new java.util.Date();
+
+            if (dataHoraEscolhida != null && dataHoraEscolhida.before(agora)) {
+                Toast.makeText(this, "Não é possível agendar para um horário no passado.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        } catch (ParseException e) {
+            Toast.makeText(this, "Erro ao processar data e hora.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
 
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
@@ -257,7 +392,7 @@ public class AdminActivity extends AppCompatActivity {
                 if (idPU != -1) {
                     if (timeStart.length() == 5) timeStart += ":00";
                     if (timeEnd.length() == 5) timeEnd += ":00";
-                    
+
                     String sqlDisp = "INSERT INTO disponibilidade (id_produto_unidade, data_disponibilidade, hora_inicio, hora_fim, total_vagas) VALUES (?, ?, ?, ?, ?)";
                     PreparedStatement psDisp = conexao.prepareStatement(sqlDisp);
                     psDisp.setInt(1, idPU);
@@ -280,6 +415,7 @@ public class AdminActivity extends AppCompatActivity {
                 Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         }
+
     }
 
     private void deleteTimeFromDay(int idDisp) {
