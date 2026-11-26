@@ -51,6 +51,37 @@ public class Cadastro extends AppCompatActivity {
 
         binding.tvBackToLogin.setOnClickListener(v -> finish());
 
+        binding.etEmailRegister.addTextChangedListener(new android.text.TextWatcher() {
+            boolean isFormatting = false;
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (isFormatting) return;
+
+                String email = s.toString();
+                int atIndex = email.indexOf('@');
+
+                if (atIndex == -1 && email.length() > 64) {
+                    isFormatting = true;
+                    s.replace(0, s.length(), email.substring(0, 64));
+                    isFormatting = false;
+                } else if (atIndex > 64) {
+                    String local = email.substring(0, 64);
+                    String domain = email.substring(atIndex);
+                    String fixed = local + domain;
+                    isFormatting = true;
+                    s.replace(0, s.length(), fixed);
+                    isFormatting = false;
+                }
+            }
+        });
+
         binding.etPhone.addTextChangedListener(new android.text.TextWatcher() {
             boolean isUpdating = false;
 
@@ -124,6 +155,30 @@ public class Cadastro extends AppCompatActivity {
 
         if (!email.contains("@") || !email.contains(".")) {
             Toast.makeText(this, "O e-mail deve conter '@' e '.'", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (email.contains(" ")) {
+            Toast.makeText(this, "O e-mail não pode conter espaços", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int atIndex = email.indexOf('@');
+        if (atIndex > 0) {
+            String localPart = email.substring(0, atIndex);
+            if (localPart.length() > 64) {
+                Toast.makeText(this, "A parte do e-mail antes do '@' deve ter no máximo 64 caracteres", Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+
+        if (email.length() > 255) {
+            Toast.makeText(this, "O e-mail deve ter no máximo 255 caracteres", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (nome.length() > 255) {
+            Toast.makeText(this, "O nome deve ter no máximo 255 caracteres", Toast.LENGTH_SHORT).show();
             return;
         }
 
