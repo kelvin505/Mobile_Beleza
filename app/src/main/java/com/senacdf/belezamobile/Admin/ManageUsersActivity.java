@@ -1,6 +1,8 @@
 package com.senacdf.belezamobile.Admin;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -23,12 +25,15 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class ManageUsersActivity extends AppCompatActivity {
 
     private ActivityManageUsersBinding binding;
+    // Lista completa vinda do banco (nunca é filtrada)
     private List<User> userList = new ArrayList<>();
     private UserAdapter adapter;
     private User selectedUser;
@@ -56,6 +61,22 @@ public class ManageUsersActivity extends AppCompatActivity {
 
         carregarUsuarios();
 
+        // Pesquisa por nome enquanto o usuário digita
+        binding.etBusca.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.filtrar(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
         binding.btnCancelEdit.setOnClickListener(v -> binding.cardEditUser.setVisibility(View.GONE));
         binding.btnSaveUserLevel.setOnClickListener(v -> salvarNivelUsuario());
     }
@@ -65,10 +86,10 @@ public class ManageUsersActivity extends AppCompatActivity {
         if (conexao != null) {
             // JOIN com modelo para pegar telefone e LEFT JOIN com instrutor para saber se é admin
             String sql = "SELECT u.id_usuario, u.nome_usuario, u.email, m.telefone, (i.id_instrutor IS NOT NULL) as is_admin " +
-                         "FROM usuario u " +
-                         "LEFT JOIN modelo m ON u.id_usuario = m.id_usuario " +
-                         "LEFT JOIN instrutor i ON u.id_usuario = i.id_usuario " +
-                         "ORDER BY u.nome_usuario ASC";
+                    "FROM usuario u " +
+                    "LEFT JOIN modelo m ON u.id_usuario = m.id_usuario " +
+                    "LEFT JOIN instrutor i ON u.id_usuario = i.id_usuario " +
+                    "ORDER BY u.nome_usuario ASC";
             try {
                 PreparedStatement ps = conexao.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery();
@@ -82,9 +103,12 @@ public class ManageUsersActivity extends AppCompatActivity {
                             rs.getBoolean(5) ? 2 : 1 // Nível 2 = Admin/Instrutor
                     ));
                 }
-                adapter.notifyDataSetChanged();
                 rs.close(); ps.close();
                 ConexaoMySQL.fecharConexao(conexao);
+
+                // Reaplica o texto da pesquisa (se houver) sobre a lista recarregada
+                CharSequence textoBusca = binding.etBusca.getText();
+                adapter.filtrar(textoBusca != null ? textoBusca.toString() : "");
             } catch (SQLException e) {
                 Toast.makeText(this, "Erro ao carregar usuários", Toast.LENGTH_SHORT).show();
             }
@@ -115,11 +139,11 @@ public class ManageUsersActivity extends AppCompatActivity {
                     ps.executeUpdate();
                     ps.close();
                 }
-                
+
                 Toast.makeText(this, "Permissões atualizadas!", Toast.LENGTH_SHORT).show();
                 binding.cardEditUser.setVisibility(View.GONE);
                 carregarUsuarios();
-                
+
                 ConexaoMySQL.fecharConexao(conexao);
             } catch (SQLException e) {
                 Toast.makeText(this, "Erro ao salvar nível", Toast.LENGTH_SHORT).show();
@@ -136,11 +160,41 @@ public class ManageUsersActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
-        private List<User> list;
+    // Remove acentos e ignora maiúsculas/minúsculas (ex.: "Canindé" == "caninde")
+    private static String normalizar(String texto) {
+        if (texto == null) return "";
+        return Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .toLowerCase(Locale.ROOT)
+                .trim();
+    }
 
-        public UserAdapter(List<User> list) {
-            this.list = list;
+    class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
+        private final List<User> listaOriginal;                 // todos os usuários
+        private final List<User> listaExibida = new ArrayList<>(); // o que aparece na tela
+
+        public UserAdapter(List<User> listaOriginal) {
+            this.listaOriginal = listaOriginal;
+            this.listaExibida.addAll(listaOriginal);
+        }
+
+        public void filtrar(String texto) {
+            listaExibida.clear();
+            String busca = normalizar(texto);
+
+            if (busca.isEmpty()) {
+                listaExibida.addAll(listaOriginal);
+            } else {
+                for (User u : listaOriginal) {
+                    if (normalizar(u.getNome()).contains(busca)) {
+                        listaExibida.add(u);
+                    }
+                }
+            }
+            notifyDataSetChanged();
+
+            // Mostra a mensagem quando nada for encontrado
+            binding.tvNenhumUsuario.setVisibility(listaExibida.isEmpty() ? View.VISIBLE : View.GONE);
         }
 
         @NonNull
@@ -152,7 +206,7 @@ public class ManageUsersActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            User user = list.get(position);
+            User user = listaExibida.get(position);
             holder.binding.tvUserName.setText(user.getNome());
             holder.binding.tvUserEmail.setText(user.getEmail());
             holder.binding.tvUserLevel.setText("Nível " + user.getNivel());
@@ -169,7 +223,7 @@ public class ManageUsersActivity extends AppCompatActivity {
 
         @Override
         public int getItemCount() {
-            return list.size();
+            return listaExibida.size();
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {
