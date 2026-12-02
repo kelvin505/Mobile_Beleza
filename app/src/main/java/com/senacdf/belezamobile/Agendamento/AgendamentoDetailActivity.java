@@ -177,7 +177,7 @@ public class AgendamentoDetailActivity extends AppCompatActivity {
                 // O UPDATE só cancela se o status permitir E o horário ainda não passou
                 String sql = "UPDATE agendamento a " +
                         "JOIN disponibilidade d ON a.id_disponibilidade = d.id_disponibilidade " +
-                        "SET a.situacao = 'Cancelado' " +
+                        "SET a.situacao = 'CANCELADO' " +
                         "WHERE a.id_agendamento = ? " +
                         "AND UPPER(a.situacao) IN ('PENDENTE', 'CONFIRMADO', 'AGENDADO') " +
                         "AND TIMESTAMP(d.data_disponibilidade, d.hora_inicio) > NOW()";

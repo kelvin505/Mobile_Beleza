@@ -209,13 +209,14 @@ public class DashboardFragment extends Fragment {
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             String sql = "SELECT a.id_agendamento, p.nome_produto, u.nome_unidade, h.data_disponibilidade, h.hora_inicio, a.situacao " +
-                         "FROM agendamento a " +
-                         "JOIN disponibilidade h ON a.id_disponibilidade = h.id_disponibilidade " +
-                         "JOIN produto_unidade pu ON h.id_produto_unidade = pu.id_produto_unidade " +
-                         "JOIN produto p ON pu.id_produto = p.id_produto " +
-                         "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
-                         "WHERE a.id_usuario = ? " +
-                         "ORDER BY h.data_disponibilidade DESC, h.hora_inicio DESC LIMIT 1";
+                    "FROM agendamento a " +
+                    "JOIN disponibilidade h ON a.id_disponibilidade = h.id_disponibilidade " +
+                    "JOIN produto_unidade pu ON h.id_produto_unidade = pu.id_produto_unidade " +
+                    "JOIN produto p ON pu.id_produto = p.id_produto " +
+                    "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
+                    "JOIN modelo m ON a.id_modelo = m.id_modelo " +
+                    "WHERE m.id_usuario = ? AND a.situacao IN ('CONFIRMADO', 'Pendente', 'Confirmado') " +
+                    "ORDER BY h.data_disponibilidade DESC, h.hora_inicio DESC LIMIT 1";
             try {
                 PreparedStatement ps = conexao.prepareStatement(sql);
                 ps.setInt(1, idUsuario);
