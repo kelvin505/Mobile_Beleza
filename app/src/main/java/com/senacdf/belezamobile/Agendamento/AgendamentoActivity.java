@@ -42,7 +42,6 @@ import android.graphics.Typeface;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 
-
 public class AgendamentoActivity extends AppCompatActivity {
 
     private ActivityAgendamentoBinding binding;
