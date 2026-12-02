@@ -82,10 +82,23 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Notificações de agendamento"
                             android:src="@drawable/ic_notifications"
                             app:layout_constraintTop_toTopOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:tint="@color/white"/>
+
+                        <View
+                            android:id="@+id/notificationBadge"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@drawable/bg_notification_badge"
+                            android:importantForAccessibility="no"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginEnd="10dp"
+                            android:visibility="gone"
+                            app:layout_constraintEnd_toEndOf="@id/ibNotifications"
+                            app:layout_constraintTop_toTopOf="@id/ibNotifications" />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </FrameLayout>
