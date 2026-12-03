@@ -205,7 +205,9 @@ public class AgendamentoActivity extends AppCompatActivity {
                 try {
                     String sql = "SELECT DISTINCT p.id_produto, p.nome_produto FROM produto p " +
                                  "JOIN produto_unidade pu ON p.id_produto = pu.id_produto " +
-                                 "WHERE pu.id_unidade = ? ORDER BY p.nome_produto ASC";
+                                 "JOIN disponibilidade d ON pu.id_produto_unidade = d.id_produto_unidade " +
+                                 "WHERE pu.id_unidade = ? AND d.data_disponibilidade >= CURDATE() " +
+                                 "ORDER BY p.nome_produto ASC";
                     PreparedStatement ps = conexao.prepareStatement(sql);
                     ps.setInt(1, idUnidade);
                     ResultSet rs = ps.executeQuery();

@@ -1,6 +1,6 @@
-# Walkthrough - Restrict Scheduling & Calendar View on Past Dates and Times
+# Walkthrough - Restrict Procedures and Calendar on Past Dates
 
-Successfully updated the application logic and calendar UI view to prevent users from seeing, navigating to, or scheduling appointments on past dates and times.
+Successfully updated the application logic so that procedures (products) without any available dates for today or subsequent days are filtered out from the procedure selection dropdown.
 
 ## Changes
 
@@ -8,10 +8,11 @@ Successfully updated the application logic and calendar UI view to prevent users
 
 #### [AgendamentoActivity.java](file:///C:/Users/ana60103956/StudioProjects/Mobili_Beleza/app/src/main/java/com/senacdf/belezamobile/Agendamento/AgendamentoActivity.java)
 
-- **Calendar Minimum Date (`configurarCalendario`)**: Configured `MaterialCalendarView` state with `setMinimumDate(CalendarDay.from(Calendar.getInstance()))` so users cannot scroll back or view past months and past dates in the calendar picker.
-- **Available Dates Filter (`carregarDiasDisponiveis`)**: Added SQL condition `d.data_disponibilidade >= CURDATE()` and Java calendar check to ensure past dates are excluded.
-- **Available Time Slots Filter (`carregarHorariosDisponiveis`)**: If the selected date is today (`CURDATE()`), filtered out time slots whose start time has already passed.
-- **Confirmation Validation (`confirmarAgendamento`)**: Added pre-booking validation parsing the chosen date and time and verifying that it is strictly in the future (`after(new Date())`).
+- **Procedures Filter (`carregarServicosPorUnidade`)**: Updated the SQL query to join with `disponibilidade d` and require `d.data_disponibilidade >= CURDATE()`. Now, procedures that do not have any available dates for the current day or future days will no longer appear in the procedure list.
+- **Calendar Minimum Date (`configurarCalendario`)**: Configured `MaterialCalendarView` state with `setMinimumDate(CalendarDay.from(Calendar.getInstance()))`.
+- **Available Dates Filter (`carregarDiasDisponiveis`)**: Restricted to `d.data_disponibilidade >= CURDATE()`.
+- **Available Time Slots Filter (`carregarHorariosDisponiveis`)**: Filtered out past time slots on current date.
+- **Confirmation Validation (`confirmarAgendamento`)**: Verified that selected date/time is strictly in the future.
 
 ## Verification Results
 
