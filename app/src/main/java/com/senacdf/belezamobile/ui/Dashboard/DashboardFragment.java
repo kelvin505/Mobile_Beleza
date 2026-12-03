@@ -3,6 +3,9 @@ package com.senacdf.belezamobile.ui.Dashboard;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.Manifest;
+import android.app.AlertDialog;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +24,8 @@ import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.FragmentDashboardBinding;
 import com.senacdf.belezamobile.databinding.ItemAppointmentCardBinding;
 import com.senacdf.belezamobile.databinding.ItemServiceBinding;
+import com.senacdf.belezamobile.notifications.AppointmentReminder;
+import com.senacdf.belezamobile.notifications.AppointmentReminderScheduler;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -29,6 +34,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 public class DashboardFragment extends Fragment {
 
@@ -110,7 +119,27 @@ public class DashboardFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        solicitarPermissaoNotificacoes();
         carregarDadosDashboard(false);
+    }
+
+    private void solicitarPermissaoNotificacoes() {
+        if (Build.VERSION.SDK_INT < 33 || requireContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+
+        SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        if (preferences.getBoolean("notification_permission_prompted", false)) return;
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Ativar lembretes")
+                .setMessage("Permita as notificações para receber um aviso 24 horas antes dos seus agendamentos.")
+                .setNegativeButton("Agora não", (dialog, which) ->
+                        preferences.edit().putBoolean("notification_permission_prompted", true).apply())
+                .setPositiveButton("Ativar", (dialog, which) -> {
+                    preferences.edit().putBoolean("notification_permission_prompted", true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 241);
+                })
+                .show();
     }
 
     private void mostrarCarregamento(boolean carregando) {
@@ -125,13 +154,17 @@ public class DashboardFragment extends Fragment {
     private void carregarDadosDashboard(boolean forceReload) {
         if (!forceReload && isDataLoaded && !serviceList.isEmpty()) {
             configurarDropdownUnidadesUI();
+            Context appContext = requireContext().getApplicationContext();
+            Executors.newSingleThreadExecutor().execute(() -> sincronizarLembretesAgendamentos(appContext));
             return;
         }
 
         mostrarCarregamento(true);
+        Context appContext = requireContext().getApplicationContext();
         Executors.newSingleThreadExecutor().execute(() -> {
             carregarUnidadesDashboardInternal();
             carregarAgendamentosInternal();
+            sincronizarLembretesAgendamentos(appContext);
             carregarServicosInternal();
             isDataLoaded = true;
             if (isAdded() && getActivity() != null) {
@@ -251,6 +284,69 @@ public class DashboardFragment extends Fragment {
                 }
             });
         }
+    }
+
+    private void sincronizarLembretesAgendamentos(Context appContext) {
+        SharedPreferences preferences = appContext.getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        int idUsuario = preferences.getInt("id_usuario", -1);
+        List<AppointmentReminder> lembretes = new ArrayList<>();
+        if (idUsuario == -1) {
+            AppointmentReminderScheduler.sync(appContext, lembretes);
+            return;
+        }
+
+        Connection conexao = ConexaoMySQL.conectar();
+        if (conexao != null) {
+            String sql = "SELECT a.id_agendamento, p.nome_produto, u.nome_unidade, h.data_disponibilidade, h.hora_inicio, a.situacao " +
+                    "FROM agendamento a " +
+                    "JOIN disponibilidade h ON a.id_disponibilidade = h.id_disponibilidade " +
+                    "JOIN produto_unidade pu ON h.id_produto_unidade = pu.id_produto_unidade " +
+                    "JOIN produto p ON pu.id_produto = p.id_produto " +
+                    "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
+                    "WHERE a.id_usuario = ? ORDER BY h.data_disponibilidade ASC, h.hora_inicio ASC";
+            try {
+                PreparedStatement ps = conexao.prepareStatement(sql);
+                ps.setInt(1, idUsuario);
+                ResultSet rs = ps.executeQuery();
+                SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                parser.setLenient(false);
+                while (rs.next()) {
+                    String status = rs.getString("situacao");
+                    if (statusFinalizado(status)) continue;
+                    String data = rs.getString("data_disponibilidade");
+                    String hora = rs.getString("hora_inicio");
+                    if (data == null || hora == null) continue;
+                    String horaCompleta = hora.length() >= 8 ? hora.substring(0, 8) : hora + ":00";
+                    Date dataHora;
+                    try {
+                        dataHora = parser.parse(data.substring(0, 10) + " " + horaCompleta);
+                    } catch (Exception ignored) {
+                        continue;
+                    }
+                    if (dataHora != null && dataHora.getTime() > System.currentTimeMillis()) {
+                        lembretes.add(new AppointmentReminder(rs.getInt("id_agendamento"),
+                                rs.getString("nome_produto"), rs.getString("nome_unidade"), dataHora.getTime()));
+                    }
+                }
+                rs.close();
+                ps.close();
+                ConexaoMySQL.fecharConexao(conexao);
+            } catch (SQLException e) {
+                android.util.Log.e("DashboardFragment", "Erro ao sincronizar lembretes", e);
+                return;
+            }
+        } else {
+            return;
+        }
+
+        AppointmentReminderScheduler.sync(appContext, lembretes);
+    }
+
+    private boolean statusFinalizado(String status) {
+        if (status == null) return false;
+        String normalized = status.trim().toUpperCase(Locale.ROOT);
+        return normalized.equals("CANCELADO") || normalized.equals("REALIZADO")
+                || normalized.equals("N\u00c3O COMPARECEU") || normalized.equals("NAO COMPARECEU");
     }
 
     private void carregarServicosInternal() {
