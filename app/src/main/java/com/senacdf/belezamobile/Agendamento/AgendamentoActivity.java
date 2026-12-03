@@ -498,18 +498,69 @@ public class AgendamentoActivity extends AppCompatActivity {
                         }
 
                         String dataHoraMySQL = dataBanco + " " + time;
-                        String sql = "INSERT INTO agendamento (data_hora_agendamento, situacao, observacao, lembrete_enviado, id_disponibilidade, id_modelo, id_instrutor) " +
-                                "VALUES (?, 'CONFIRMADO', 'Agendamento via aplicativo', false, ?, ?, ?)";
+                        List<String> insertCols = new ArrayList<>();
+                        List<String> insertVals = new ArrayList<>();
+                        List<Object> insertParams = new ArrayList<>();
 
+                        insertCols.add("data_hora_agendamento");
+                        insertVals.add("?");
+                        insertParams.add(dataHoraMySQL);
+
+                        String colStatus = hasSituacaoAgendamento ? "situacao_agendamento" : "situacao";
+                        insertCols.add(colStatus);
+                        insertVals.add("'CONFIRMADO'");
+
+                        insertCols.add("observacao");
+                        insertVals.add("'Agendamento via aplicativo'");
+
+                        if (hasLembreteEnviado) {
+                            insertCols.add("lembrete_enviado");
+                            insertVals.add("false");
+                        }
+
+                        insertCols.add("id_disponibilidade");
+                        insertVals.add("?");
+                        insertParams.add(dispId);
+
+                        insertCols.add("id_modelo");
+                        insertVals.add("?");
+                        insertParams.add(idModelo);
+
+                        if (hasFkUser) {
+                            insertCols.add("id_usuario");
+                            insertVals.add("?");
+                            insertParams.add(idUsuario);
+                        }
+
+                        if (hasIdInstrutor) {
+                            insertCols.add("id_instrutor");
+                            insertVals.add("?");
+                            insertParams.add(idInstrutor);
+                        }
+
+                        StringBuilder sbSql = new StringBuilder("INSERT INTO agendamento (");
+                        for (int i = 0; i < insertCols.size(); i++) {
+                            sbSql.append(insertCols.get(i));
+                            if (i < insertCols.size() - 1) sbSql.append(", ");
+                        }
+                        sbSql.append(") VALUES (");
+                        for (int i = 0; i < insertVals.size(); i++) {
+                            sbSql.append(insertVals.get(i));
+                            if (i < insertVals.size() - 1) sbSql.append(", ");
+                        }
+                        sbSql.append(")");
+
+                        String sql = sbSql.toString();
                         android.util.Log.d("AgendamentoActivity", "SQL de inserção gerado: " + sql);
 
                         PreparedStatement ps = conexao.prepareStatement(sql);
-                        ps.setString(1, dataHoraMySQL);
-                        ps.setInt(2, dispId);
-                        ps.setInt(3, idModelo);
-                        ps.setInt(4, idUsuario);
-                        if (hasIdInstrutor) {
-                            ps.setInt(5, idInstrutor);
+                        for (int i = 0; i < insertParams.size(); i++) {
+                            Object param = insertParams.get(i);
+                            if (param instanceof String) {
+                                ps.setString(i + 1, (String) param);
+                            } else if (param instanceof Integer) {
+                                ps.setInt(i + 1, (Integer) param);
+                            }
                         }
 
                         int inserted = ps.executeUpdate();
