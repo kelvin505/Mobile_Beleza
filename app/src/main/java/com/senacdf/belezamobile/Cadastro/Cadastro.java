@@ -48,6 +48,8 @@ public class Cadastro extends AppCompatActivity {
 
         binding.btnRegister.setOnClickListener(v -> cadastrarUsuario());
         binding.etDataNascimento.setOnClickListener(v -> selecionarDataNascimento());
+        binding.tilDataNascimento.setOnClickListener(v -> selecionarDataNascimento());
+        binding.tilDataNascimento.setEndIconOnClickListener(v -> selecionarDataNascimento());
 
         binding.tvBackToLogin.setOnClickListener(v -> finish());
 
@@ -91,6 +93,22 @@ public class Cadastro extends AppCompatActivity {
 
     private void selecionarDataNascimento() {
         Calendar hoje = Calendar.getInstance();
+        int ano = hoje.get(Calendar.YEAR) - 18;
+        int mes = hoje.get(Calendar.MONTH);
+        int dia = hoje.get(Calendar.DAY_OF_MONTH);
+
+        String dataAtual = binding.etDataNascimento.getText() != null ? binding.etDataNascimento.getText().toString().trim() : "";
+        if (!dataAtual.isEmpty() && dataAtual.contains("/")) {
+            try {
+                String[] partes = dataAtual.split("/");
+                if (partes.length == 3) {
+                    dia = Integer.parseInt(partes[0]);
+                    mes = Integer.parseInt(partes[1]) - 1;
+                    ano = Integer.parseInt(partes[2]);
+                }
+            } catch (Exception ignored) {}
+        }
+
         Locale localeAnterior = Locale.getDefault();
         Locale.setDefault(new Locale("pt", "BR"));
         Configuration configuration = new Configuration(getResources().getConfiguration());
@@ -99,7 +117,8 @@ public class Cadastro extends AppCompatActivity {
         contextoPtBr.applyOverrideConfiguration(configuration);
         DatePickerDialog seletor = new DatePickerDialog(contextoPtBr, (view, year, month, day) -> {
             binding.etDataNascimento.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d", day, month + 1, year));
-        }, hoje.get(Calendar.YEAR), hoje.get(Calendar.MONTH), hoje.get(Calendar.DAY_OF_MONTH));
+        }, ano, mes, dia);
+
         seletor.getDatePicker().setMaxDate(hoje.getTimeInMillis());
         seletor.setOnDismissListener(dialog -> Locale.setDefault(localeAnterior));
         seletor.show();
@@ -130,6 +149,36 @@ public class Cadastro extends AppCompatActivity {
         String telefoneLimpo = telefone.replaceAll("[^0-9]", "");
         if (telefoneLimpo.length() != 11) {
             Toast.makeText(this, "O telefone deve ter 11 dígitos no formato (XX) 9 XXXX-XXXX", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String[] partesData = dataNascimento.split("/");
+        if (partesData.length != 3) {
+            Toast.makeText(this, "Data de nascimento inválida", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            int d = Integer.parseInt(partesData[0]);
+            int m = Integer.parseInt(partesData[1]);
+            int y = Integer.parseInt(partesData[2]);
+
+            Calendar calDataNasc = Calendar.getInstance();
+            calDataNasc.setLenient(false);
+            calDataNasc.set(y, m - 1, d, 0, 0, 0);
+            calDataNasc.set(Calendar.MILLISECOND, 0);
+
+            Calendar hoje = Calendar.getInstance();
+            hoje.set(Calendar.HOUR_OF_DAY, 23);
+            hoje.set(Calendar.MINUTE, 59);
+            hoje.set(Calendar.SECOND, 59);
+
+            if (calDataNasc.after(hoje)) {
+                Toast.makeText(this, "A data de nascimento não pode ser no futuro.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Data de nascimento inválida", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -191,9 +240,9 @@ public class Cadastro extends AppCompatActivity {
                                 PreparedStatement psModelo = conexao.prepareStatement(sqlModelo);
                                 psModelo.setInt(1, idUsuario);
                                 psModelo.setString(2, telefone);
-                                String[] partesData = dataNascimento.split("/");
+                                String[] pData = dataNascimento.split("/");
                                 psModelo.setDate(3, java.sql.Date.valueOf(String.format(Locale.ROOT, "%04d-%02d-%02d",
-                                        Integer.parseInt(partesData[2]), Integer.parseInt(partesData[1]), Integer.parseInt(partesData[0]))));
+                                        Integer.parseInt(pData[2]), Integer.parseInt(pData[1]), Integer.parseInt(pData[0]))));
                                 psModelo.executeUpdate();
                                 psModelo.close();
                                 
