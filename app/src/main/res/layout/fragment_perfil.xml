@@ -100,9 +100,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:hint="Data de Nascimento"
+                        android:hint="@string/hint_birth_date"
                         app:endIconMode="custom"
-                        app:endIconDrawable="@android:drawable/ic_menu_my_calendar"> <!-- Ícone de calendário nativo -->
+                        app:endIconDrawable="@drawable/ic_calendar"
+                        app:endIconTint="@color/senac_laranja"
+                        app:boxStrokeColor="@color/senac_laranja"
+                        app:hintTextColor="@color/senac_laranja">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etProfileBirthDate"
