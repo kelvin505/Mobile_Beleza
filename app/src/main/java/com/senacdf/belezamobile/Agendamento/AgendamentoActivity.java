@@ -290,6 +290,10 @@ public class AgendamentoActivity extends AppCompatActivity {
     }
 
     private void configurarCalendario() {
+        binding.calendarView.state().edit()
+                .setMinimumDate(CalendarDay.from(Calendar.getInstance()))
+                .commit();
+
         binding.calendarView.removeDecorators();
 
         // Decorador 1: Pinta e destaca TODOS os dias disponíveis com borda/fundo
