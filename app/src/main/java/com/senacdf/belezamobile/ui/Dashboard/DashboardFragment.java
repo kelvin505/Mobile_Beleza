@@ -8,12 +8,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.os.Handler;
-import android.os.Looper;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
-import android.view.Gravity;
-import android.widget.PopupWindow;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,8 +21,6 @@ import com.senacdf.belezamobile.R;
 import com.senacdf.belezamobile.databinding.FragmentDashboardBinding;
 import com.senacdf.belezamobile.databinding.ItemAppointmentCardBinding;
 import com.senacdf.belezamobile.databinding.ItemServiceBinding;
-import com.senacdf.belezamobile.databinding.ItemNotificationAppointmentBinding;
-import com.senacdf.belezamobile.databinding.PopupNotificationBinding;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -37,10 +29,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public class DashboardFragment extends Fragment {
 
@@ -53,17 +41,6 @@ public class DashboardFragment extends Fragment {
     private String selectedUnitName = "";
     private boolean isDataLoaded = false;
     private final List<String> cachedUnitNames = new ArrayList<>();
-    private PopupWindow notificationPopup;
-    private PopupNotificationBinding popupNotificationBinding;
-    private final Handler reminderHandler = new Handler(Looper.getMainLooper());
-    private final Runnable reminderTicker = new Runnable() {
-        @Override public void run() {
-            if (binding != null) {
-                atualizarLembrete(appointmentList.isEmpty() ? null : appointmentList.get(0));
-                reminderHandler.postDelayed(this, 60_000L);
-            }
-        }
-    };
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -87,8 +64,6 @@ public class DashboardFragment extends Fragment {
         // Inicializar RecyclerViews
         appointmentAdapter = new AppointmentAdapter(appointmentList);
         binding.rvAppointments.setAdapter(appointmentAdapter);
-
-        binding.ibNotifications.setOnClickListener(v -> abrirNotificacao());
 
         serviceAdapter = new ServiceAdapter(serviceList);
         binding.rvServices.setAdapter(serviceAdapter);
@@ -136,14 +111,6 @@ public class DashboardFragment extends Fragment {
     public void onResume() {
         super.onResume();
         carregarDadosDashboard(false);
-        reminderHandler.removeCallbacks(reminderTicker);
-        reminderHandler.post(reminderTicker);
-    }
-
-    @Override
-    public void onPause() {
-        reminderHandler.removeCallbacks(reminderTicker);
-        super.onPause();
     }
 
     private void mostrarCarregamento(boolean carregando) {
@@ -248,22 +215,21 @@ public class DashboardFragment extends Fragment {
                          "JOIN produto p ON pu.id_produto = p.id_produto " +
                          "JOIN unidade u ON pu.id_unidade = u.id_unidade " +
                          "WHERE a.id_usuario = ? " +
-                         "ORDER BY h.data_disponibilidade ASC, h.hora_inicio ASC";
+                         "ORDER BY h.data_disponibilidade DESC, h.hora_inicio DESC LIMIT 1";
             try {
                 PreparedStatement ps = conexao.prepareStatement(sql);
                 ps.setInt(1, idUsuario);
                 ResultSet rs = ps.executeQuery();
 
                 while (rs.next()) {
-                    DashboardAgendamento agendamento = new DashboardAgendamento(
+                    tempAppointmentList.add(new DashboardAgendamento(
                             rs.getInt("id_agendamento"),
                             rs.getString("nome_produto"),
                             rs.getString("nome_unidade"),
                             rs.getString("data_disponibilidade"),
                             rs.getString("hora_inicio"),
                             rs.getString("situacao")
-                    );
-                    if (agendamento.isUpcoming()) tempAppointmentList.add(agendamento);
+                    ));
                 }
 
                 rs.close();
@@ -281,129 +247,9 @@ public class DashboardFragment extends Fragment {
                     appointmentList.addAll(tempAppointmentList);
                     appointmentAdapter.notifyDataSetChanged();
                     binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
-                    atualizarLembrete(appointmentList.isEmpty() ? null : appointmentList.get(0));
                 }
             });
         }
-    }
-
-    private void atualizarLembrete(DashboardAgendamento agendamento) {
-        if (binding == null) return;
-
-        appointmentList.removeIf(item -> !item.isUpcoming());
-        if (appointmentAdapter != null) appointmentAdapter.notifyDataSetChanged();
-        binding.tvEmptyAppointments.setVisibility(appointmentList.isEmpty() ? View.VISIBLE : View.GONE);
-
-        long agora = System.currentTimeMillis();
-        long limiteLembrete = TimeUnit.HOURS.toMillis(24);
-        boolean existeAgendamentoProximo = false;
-        for (DashboardAgendamento item : appointmentList) {
-            long restante = item.dataHora.getTime() - agora;
-            if (restante > 0 && restante <= limiteLembrete) {
-                existeAgendamentoProximo = true;
-                break;
-            }
-        }
-        binding.notificationBadge.setVisibility(existeAgendamentoProximo ? View.VISIBLE : View.GONE);
-
-        if (appointmentList.isEmpty()) {
-            fecharPopupNotificacao();
-            return;
-        }
-
-        if (popupNotificationBinding != null) {
-            for (int i = 0; i < popupNotificationBinding.llNotificationAppointments.getChildCount(); i++) {
-                View card = popupNotificationBinding.llNotificationAppointments.getChildAt(i);
-                Object tag = card.getTag();
-                if (tag instanceof DashboardAgendamento) {
-                    preencherItemNotificacao(ItemNotificationAppointmentBinding.bind(card), (DashboardAgendamento) tag);
-                }
-            }
-        }
-    }
-
-    private void preencherItemNotificacao(ItemNotificationAppointmentBinding itemBinding, DashboardAgendamento agendamento) {
-        long restante = agendamento.dataHora.getTime() - System.currentTimeMillis();
-        boolean emDestaque = restante > 0 && restante <= TimeUnit.HOURS.toMillis(24);
-
-        itemBinding.tvNotificationService.setText(agendamento.servicoNome);
-        itemBinding.tvNotificationDate.setText(agendamento.data + " \u00e0s " + agendamento.horario + " - " + agendamento.unidadeNome);
-        itemBinding.tvNotificationCountdown.setText(calcularTextoContagem(Math.max(1, restante)));
-
-        int fundo = Color.parseColor(emDestaque ? "#FFFFF0E3" : "#FFFFFFFF");
-        int borda = Color.parseColor(emDestaque ? "#FFFF9800" : "#FFE0E0E0");
-        int corTexto = Color.parseColor(emDestaque ? "#FFE87500" : "#FF667085");
-        itemBinding.cardNotificationAppointment.setCardBackgroundColor(fundo);
-        itemBinding.cardNotificationAppointment.setStrokeColor(borda);
-        itemBinding.tvNotificationCountdown.setTextColor(corTexto);
-    }
-    private void abrirNotificacao() {
-        if (binding == null) return;
-        if (notificationPopup != null && notificationPopup.isShowing()) {
-            notificationPopup.dismiss();
-            return;
-        }
-
-        if (appointmentList.isEmpty()) {
-            android.widget.Toast.makeText(requireContext(), "Nenhum agendamento futuro encontrado.", android.widget.Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        popupNotificationBinding = PopupNotificationBinding.inflate(getLayoutInflater());
-        int totalAgendamentos = appointmentList.size();
-        popupNotificationBinding.tvNotificationSummary.setText(totalAgendamentos +
-                (totalAgendamentos == 1 ? " procedimento futuro" : " procedimentos futuros"));
-
-        float density = getResources().getDisplayMetrics().density;
-        int alturaCard = (int) (104 * density);
-        int alturaMaxima = (int) (getResources().getDisplayMetrics().heightPixels * 0.55f);
-        int alturaLista = Math.min(totalAgendamentos * alturaCard, alturaMaxima);
-        popupNotificationBinding.svNotificationAppointments.getLayoutParams().height = alturaLista;
-
-        for (DashboardAgendamento item : appointmentList) {
-            ItemNotificationAppointmentBinding itemBinding = ItemNotificationAppointmentBinding.inflate(
-                    getLayoutInflater(), popupNotificationBinding.llNotificationAppointments, false);
-            itemBinding.getRoot().setTag(item);
-            preencherItemNotificacao(itemBinding, item);
-            itemBinding.getRoot().setOnClickListener(v -> {
-                if (notificationPopup != null) notificationPopup.dismiss();
-                Intent intent = new Intent(requireContext(), AgendamentoDetailActivity.class);
-                intent.putExtra("id_agendamento", item.idAgendamento);
-                startActivity(intent);
-            });
-            popupNotificationBinding.llNotificationAppointments.addView(itemBinding.getRoot());
-        }
-        int margem = (int) (16 * density);
-        int largura = Math.min((int) (320 * density), getResources().getDisplayMetrics().widthPixels - margem * 2);
-        notificationPopup = new PopupWindow(popupNotificationBinding.getRoot(), largura,
-                ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        notificationPopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        notificationPopup.setOutsideTouchable(true);
-        notificationPopup.setElevation(12 * density);
-        notificationPopup.setOnDismissListener(() -> {
-            notificationPopup = null;
-            popupNotificationBinding = null;
-        });
-        notificationPopup.showAsDropDown(binding.ibNotifications, 0, margem / 2, Gravity.END);
-    }
-
-    private String calcularTextoContagem(long restanteMillis) {
-        long horas = TimeUnit.MILLISECONDS.toHours(restanteMillis);
-        long minutos = TimeUnit.MILLISECONDS.toMinutes(restanteMillis) % 60;
-        if (horas >= 24) {
-            long dias = horas / 24;
-            long horasRestantes = horas % 24;
-            return "Seu procedimento \u00e9 em " + dias + (dias == 1 ? " dia" : " dias") +
-                    (horasRestantes > 0 ? " e " + horasRestantes + (horasRestantes == 1 ? " hora." : " horas.") : ".");
-        }
-        if (horas > 0) {
-            return "Faltam " + horas + (horas == 1 ? " hora e " : " horas e ") + minutos + " min para seu procedimento.";
-        }
-        return "Faltam " + Math.max(1, TimeUnit.MILLISECONDS.toMinutes(restanteMillis)) + " min para seu procedimento.";
-    }
-
-    private void fecharPopupNotificacao() {
-        if (notificationPopup != null && notificationPopup.isShowing()) notificationPopup.dismiss();
     }
 
     private void carregarServicosInternal() {
@@ -521,8 +367,6 @@ public class DashboardFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        reminderHandler.removeCallbacks(reminderTicker);
-        fecharPopupNotificacao();
         super.onDestroyView();
         binding = null;
     }
@@ -534,36 +378,14 @@ public class DashboardFragment extends Fragment {
         String data;
         String horario;
         String status;
-        Date dataHora;
 
         public DashboardAgendamento(int idAgendamento, String servicoNome, String unidadeNome, String data, String horario, String status) {
             this.idAgendamento = idAgendamento;
             this.servicoNome = servicoNome;
             this.unidadeNome = unidadeNome;
-            this.dataHora = parseDataHora(data, horario);
             this.data = formatarData(data);
             this.horario = (horario != null && horario.length() >= 5) ? horario.substring(0, 5) : horario;
             this.status = status;
-        }
-
-        private Date parseDataHora(String dataIso, String hora) {
-            if (dataIso == null || hora == null) return null;
-            try {
-                String horaCompleta = hora.length() >= 8 ? hora.substring(0, 8) : hora;
-                return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-                        .parse(dataIso.substring(0, 10) + " " + horaCompleta);
-            } catch (Exception ignored) {
-                return null;
-            }
-        }
-
-        boolean isUpcoming() {
-            if (dataHora == null || !dataHora.after(new Date())) return false;
-            String normalizedStatus = status == null ? "" : status.trim();
-            return !normalizedStatus.equalsIgnoreCase("Cancelado")
-                    && !normalizedStatus.equalsIgnoreCase("Realizado")
-                    && !normalizedStatus.equalsIgnoreCase("N\u00e3o Compareceu")
-                    && !normalizedStatus.equalsIgnoreCase("Nao Compareceu");
         }
 
         private String formatarData(String dataIso) {
