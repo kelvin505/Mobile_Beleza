@@ -3,6 +3,7 @@ package com.senacdf.belezamobile.Login;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
@@ -43,6 +44,23 @@ public class Login extends AppCompatActivity {
             return insets;
         });
 
+        // Limitar e-mail para no máximo 64 caracteres antes do '@'
+        InputFilter emailLocalPartFilter = (source, start, end, dest, dstart, dend) -> {
+            StringBuilder builder = new StringBuilder(dest);
+            builder.replace(dstart, dend, source.subSequence(start, end).toString());
+            String newText = builder.toString();
+            int atIndex = newText.indexOf('@');
+            String localPart = (atIndex != -1) ? newText.substring(0, atIndex) : newText;
+            if (localPart.length() > 64) {
+                return "";
+            }
+            return null;
+        };
+        binding.etEmail.setFilters(new InputFilter[]{emailLocalPartFilter});
+
+        // Limitar senha para no máximo 150 caracteres
+        binding.etPassword.setFilters(new InputFilter[]{new InputFilter.LengthFilter(150)});
+
         binding.btnLogin.setOnClickListener(v -> realizarLogin());
 
         binding.tvRegister.setOnClickListener(v -> {
@@ -71,6 +89,18 @@ public class Login extends AppCompatActivity {
 
         if (email.isEmpty() || senha.isEmpty()) {
             Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int atPos = email.indexOf('@');
+        String localPart = (atPos != -1) ? email.substring(0, atPos) : email;
+        if (localPart.length() > 64) {
+            Toast.makeText(this, "O e-mail deve ter no máximo 64 caracteres antes do '@'", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (senha.length() > 150) {
+            Toast.makeText(this, "A senha deve ter no máximo 150 caracteres", Toast.LENGTH_SHORT).show();
             return;
         }
 
