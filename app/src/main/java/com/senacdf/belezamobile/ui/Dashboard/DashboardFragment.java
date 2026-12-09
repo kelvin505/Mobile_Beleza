@@ -53,6 +53,11 @@ public class DashboardFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Solicitar permissão de localização
+        if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(requireActivity(), new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, 100);
+        }
+
         // Recuperar nome do usuário
         SharedPreferences preferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         String nome = preferences.getString("nome_usuario", "Usuário");
@@ -99,7 +104,6 @@ public class DashboardFragment extends Fragment {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, cachedUnitNames);
         binding.actvUnit.setAdapter(adapter);
         binding.actvUnit.setText(selectedUnitName, false);
-        binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
         binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
             selectedUnitName = adapter.getItem(position);
             binding.actvUnit.setText(selectedUnitName, false);
@@ -111,6 +115,16 @@ public class DashboardFragment extends Fragment {
     public void onResume() {
         super.onResume();
         carregarDadosDashboard(false);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 100) {
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                carregarDadosDashboard(true);
+            }
+        }
     }
 
     private void mostrarCarregamento(boolean carregando) {
@@ -157,13 +171,20 @@ public class DashboardFragment extends Fragment {
 
     private void carregarUnidadesDashboardInternal() {
         List<String> unitNames = new ArrayList<>();
+        java.util.Map<String, double[]> coords = new java.util.HashMap<>();
         Connection conexao = ConexaoMySQL.conectar();
         if (conexao != null) {
             try {
-                PreparedStatement ps = conexao.prepareStatement("SELECT nome_unidade FROM unidade WHERE situacao = 'A' ORDER BY nome_unidade ASC");
+                PreparedStatement ps = conexao.prepareStatement("SELECT nome_unidade, latitude, longitude FROM unidade WHERE situacao = 'A'");
                 ResultSet rs = ps.executeQuery();
                 while (rs.next()) {
-                    unitNames.add(rs.getString("nome_unidade"));
+                    String nome = rs.getString("nome_unidade");
+                    double lat = rs.getDouble("latitude");
+                    double lon = rs.getDouble("longitude");
+                    unitNames.add(nome);
+                    if (!rs.wasNull()) {
+                        coords.put(nome, new double[]{lat, lon});
+                    }
                 }
                 rs.close();
                 ps.close();
@@ -182,7 +203,73 @@ public class DashboardFragment extends Fragment {
             unitNames.add("São Sebastião");
             unitNames.add("Sobradinho");
             unitNames.add("Taguatinga");
+            unitNames.add("Candangolândia");
         }
+
+        // Obter localização do usuário e ordenar por proximidade (pegando coordenadas 100% do banco; unidades nulas vão para o final)
+        android.location.LocationManager locationManager = (android.location.LocationManager) requireContext().getSystemService(Context.LOCATION_SERVICE);
+        android.location.Location userLocation = null;
+        if (locationManager != null && androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try {
+                userLocation = locationManager.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER);
+                if (userLocation == null) {
+                    userLocation = locationManager.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER);
+                }
+            } catch (SecurityException ignored) {}
+        }
+
+        if (userLocation != null && !"default".equals(userLocation.getProvider())) {
+            final double userLat = userLocation.getLatitude();
+            final double userLon = userLocation.getLongitude();
+            SharedPreferences prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+            int idUsuarioReal = prefs.getInt("id_usuario", -1);
+            if (idUsuarioReal != -1) {
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    Connection conn = ConexaoMySQL.conectar();
+                    if (conn != null) {
+                        try {
+                            PreparedStatement psUp = conn.prepareStatement("UPDATE modelo SET latitude = ?, longitude = ? WHERE id_usuario = ?");
+                            psUp.setDouble(1, userLat);
+                            psUp.setDouble(2, userLon);
+                            psUp.setInt(3, idUsuarioReal);
+                            psUp.executeUpdate();
+                            psUp.close();
+                            ConexaoMySQL.fecharConexao(conn);
+                        } catch (SQLException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        }
+
+        if (userLocation == null) {
+            userLocation = new android.location.Location("default");
+            userLocation.setLatitude(-15.7942);
+            userLocation.setLongitude(-47.8822);
+        }
+
+        final android.location.Location locUser = userLocation;
+        java.util.Collections.sort(unitNames, (u1, u2) -> {
+            double[] c1 = coords.get(u1);
+            double[] c2 = coords.get(u2);
+            
+            float dist1 = Float.MAX_VALUE;
+            float dist2 = Float.MAX_VALUE;
+            
+            if (c1 != null && c1[0] != 0.0) {
+                float[] results = new float[1];
+                android.location.Location.distanceBetween(locUser.getLatitude(), locUser.getLongitude(), c1[0], c1[1], results);
+                dist1 = results[0];
+            }
+            if (c2 != null && c2[0] != 0.0) {
+                float[] results = new float[1];
+                android.location.Location.distanceBetween(locUser.getLatitude(), locUser.getLongitude(), c2[0], c2[1], results);
+                dist2 = results[0];
+            }
+            
+            return Float.compare(dist1, dist2);
+        });
 
         cachedUnitNames.clear();
         cachedUnitNames.addAll(unitNames);
