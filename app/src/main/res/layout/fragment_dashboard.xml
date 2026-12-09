@@ -48,7 +48,7 @@
                             android:layout_height="wrap_content"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent"
-                            app:layout_constraintEnd_toStartOf="@id/ibNotifications"
+                            app:layout_constraintEnd_toEndOf="parent"
                             android:text="Olá, {nome}"
                             android:textColor="@color/white"
                             android:textSize="22sp"
@@ -64,7 +64,7 @@
                             app:boxStrokeColor="@color/white"
                             app:endIconTint="@color/white"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintEnd_toStartOf="@id/ibNotifications"
+                            app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toBottomOf="@id/tvWelcome">
 
                             <AutoCompleteTextView
@@ -76,16 +76,6 @@
                                 android:textColor="@color/white"
                                 android:padding="8dp"/>
                         </com.google.android.material.textfield.TextInputLayout>
-
-                        <ImageButton
-                            android:id="@+id/ibNotifications"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_notifications"
-                            app:layout_constraintTop_toTopOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:tint="@color/white"/>
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </FrameLayout>
