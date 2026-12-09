@@ -113,7 +113,6 @@ public class DashboardFragment extends Fragment {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, cachedUnitNames);
         binding.actvUnit.setAdapter(adapter);
         binding.actvUnit.setText(selectedUnitName, false);
-        binding.actvUnit.setOnClickListener(v -> binding.actvUnit.showDropDown());
         binding.actvUnit.setOnItemClickListener((parent, view, position, id) -> {
             selectedUnitName = adapter.getItem(position);
             binding.actvUnit.setText(selectedUnitName, false);
