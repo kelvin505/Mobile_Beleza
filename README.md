@@ -27,3 +27,9 @@ O aplicativo foi estruturado em camadas para facilitar a manutenção, escalabil
 - Catálogo e seleção de serviços de imagem pessoal
 - Fluxo de agendamento e consulta de disponibilidade
 - Consumo de API e sincronização de dados
+
+## Benefícios
+Com a implementação da versão mobile, o Salão Escola SENAC amplia o alcance da sua solução digital, oferecendo mobilidade e praticidade aos clientes no dia a dia e tornando o fluxo de atendimentos ainda mais eficiente.
+
+## Desenvolvido por
+Turma 2025.08.133 do curso Técnico em Desenvolvimento de Sistemas do SENAC CEP José Rufino e Carlos Aguiar
