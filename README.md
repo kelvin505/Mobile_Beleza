@@ -27,8 +27,3 @@ O aplicativo foi estruturado em camadas para facilitar a manutenção, escalabil
 - Catálogo e seleção de serviços de imagem pessoal
 - Fluxo de agendamento e consulta de disponibilidade
 - Consumo de API e sincronização de dados
-
-## Como Executar o Projeto
-1. Clone o repositório:
-   ```bash
-   git clone [https://github.com/kelvin505/Mobili_Beleza.git](https://github.com/kelvin505/Mobili_Beleza.git)
